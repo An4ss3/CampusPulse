@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2090" height="1842" viewBox="0 0 2090 1842" font-family="Arial, Helvetica, sans-serif">
+<rect width="2090" height="1842" fill="white"/>
+<text x="30" y="34" font-size="22" font-weight="bold" fill="#222">CampusPulseDW - schéma dimensionnel (relations réelles lues dans sys.foreign_keys)</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<line x1="520.0" y1="479.6" x2="1560.0" y2="610.4" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="520.0" y1="713.5" x2="1560.0" y2="653.5" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="1795.0" y1="332.0" x2="1795.0" y2="520.0" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="520.0" y1="975.2" x2="1560.0" y2="701.8" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="1320.0" y1="460.7" x2="1560.0" y2="551.3" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="760.0" y1="390.2" x2="520.0" y2="420.4" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="760.0" y1="493.0" x2="461.6" y2="640.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1320.0" y1="297.9" x2="1560.0" y2="248.9" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="760.0" y1="607.9" x2="454.4" y2="884.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1211.9" y1="1308.0" x2="1690.3" y2="760.0" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="899.0" y1="1308.0" x2="370.9" y2="570.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="848.8" y1="1308.0" x2="369.4" y2="814.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="760.0" y1="1331.4" x2="520.0" y2="1182.7" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1320.0" y1="850.1" x2="1560.0" y2="744.0" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<line x1="760.0" y1="779.7" x2="457.9" y2="570.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="760.0" y1="882.4" x2="520.0" y2="803.9" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="760.0" y1="997.4" x2="520.0" y2="1017.4" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="50" y="330" width="470" height="240" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="50" y="330" width="470" height="34" rx="6" fill="#2F6DB5"/>
+<text x="285.0" y="352" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.DimEtudiant</text>
+<text x="60" y="380" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  EtudiantKey  int  identity</text>
+<text x="60" y="402" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeEtudiant  nvarchar(20)</text>
+<text x="60" y="424" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LibelleEtudiant  nvarchar(100)  null</text>
+<text x="60" y="446" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeFiliere  nvarchar(20)</text>
+<text x="60" y="468" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Ville  nvarchar(50)  null</text>
+<text x="60" y="490" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    TypeBac  nvarchar(50)  null</text>
+<text x="60" y="512" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    DateEntree  date  null</text>
+<text x="60" y="534" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="60" y="556" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="50" y="640" width="470" height="174" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="50" y="640" width="470" height="34" rx="6" fill="#2F6DB5"/>
+<text x="285.0" y="662" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.DimFiliere</text>
+<text x="60" y="690" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  FiliereKey  int  identity</text>
+<text x="60" y="712" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeFiliere  nvarchar(20)</text>
+<text x="60" y="734" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NomFiliere  nvarchar(100)</text>
+<text x="60" y="756" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Departement  nvarchar(100)  null</text>
+<text x="60" y="778" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="60" y="800" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="50" y="884" width="470" height="306" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="50" y="884" width="470" height="34" rx="6" fill="#2F6DB5"/>
+<text x="285.0" y="906" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.DimPeriode</text>
+<text x="60" y="934" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  PeriodeKey  int  identity</text>
+<text x="60" y="956" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodePeriode  nvarchar(20)</text>
+<text x="60" y="978" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    AnneeUniversitaire  nvarchar(9)</text>
+<text x="60" y="1000" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeSemestre  nvarchar(5)</text>
+<text x="60" y="1022" font-size="12.5" font-weight="normal" fill="#6A6A6A" xml:space="preserve">ƒ   NumeroSemestre  tinyint  null</text>
+<text x="60" y="1044" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    DateDebut  date</text>
+<text x="60" y="1066" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    DateFin  date</text>
+<text x="60" y="1088" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Statut  nvarchar(10)</text>
+<text x="60" y="1110" font-size="12.5" font-weight="normal" fill="#6A6A6A" xml:space="preserve">ƒ   IsCloturee  bit  null</text>
+<text x="60" y="1132" font-size="12.5" font-weight="normal" fill="#6A6A6A" xml:space="preserve">ƒ   PeriodeOrdre  int  null</text>
+<text x="60" y="1154" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="60" y="1176" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="760" y="70" width="560" height="570" rx="6" fill="#FFE9C7" stroke="#333" stroke-width="1.2"/>
+<rect x="760" y="70" width="560" height="34" rx="6" fill="#C77700"/>
+<text x="1040.0" y="92" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.FactPerformanceModule</text>
+<text x="770" y="120" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  PerformanceKey  bigint  identity</text>
+<text x="770" y="142" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDInscription  nvarchar(30)</text>
+<text x="770" y="164" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  EtudiantKey  int</text>
+<text x="770" y="186" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  FiliereKey  int</text>
+<text x="770" y="208" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  ModuleKey  int</text>
+<text x="770" y="230" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  PeriodeKey  int</text>
+<text x="770" y="252" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDNote  nvarchar(20)  null</text>
+<text x="770" y="274" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDAssiduite  nvarchar(20)  null</text>
+<text x="770" y="296" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDExamen  nvarchar(20)  null</text>
+<text x="770" y="318" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Coefficient  tinyint</text>
+<text x="770" y="340" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Credits  tinyint  null</text>
+<text x="770" y="362" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NoteCC  decimal(5,2)  null</text>
+<text x="770" y="384" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NoteTP  decimal(5,2)  null</text>
+<text x="770" y="406" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NoteExamen  decimal(5,2)  null</text>
+<text x="770" y="428" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    QualiteCC  varchar(20)</text>
+<text x="770" y="450" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    QualiteTP  varchar(20)</text>
+<text x="770" y="472" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    QualiteExamen  varchar(20)</text>
+<text x="770" y="494" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NoteFinaleModule  decimal(9,6)  null</text>
+<text x="770" y="516" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbSeances  smallint  null</text>
+<text x="770" y="538" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbAbsences  smallint  null</text>
+<text x="770" y="560" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    QualiteAssiduite  varchar(24)</text>
+<text x="770" y="582" font-size="12.5" font-weight="normal" fill="#6A6A6A" xml:space="preserve">ƒ   TauxAbsence  decimal(15,12)  null</text>
+<text x="770" y="604" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="770" y="626" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="760" y="700" width="560" height="548" rx="6" fill="#FFE9C7" stroke="#333" stroke-width="1.2"/>
+<rect x="760" y="700" width="560" height="34" rx="6" fill="#C77700"/>
+<text x="1040.0" y="722" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.FactResultatSemestre</text>
+<text x="770" y="750" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  ResultatKey  int  identity</text>
+<text x="770" y="772" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDInscription  nvarchar(30)</text>
+<text x="770" y="794" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  EtudiantKey  int</text>
+<text x="770" y="816" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  FiliereKey  int</text>
+<text x="770" y="838" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  PeriodeKey  int</text>
+<text x="770" y="860" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IsHistorique  bit</text>
+<text x="770" y="882" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesAttendus  tinyint</text>
+<text x="770" y="904" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesNoteFinale  tinyint</text>
+<text x="770" y="926" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CoefficientTotalAttendu  smallint</text>
+<text x="770" y="948" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    SommeNotesPonderees  decimal(14,6)  null</text>
+<text x="770" y="970" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    SommeCoefficients  smallint  null</text>
+<text x="770" y="992" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    MoyenneSemestre  decimal(12,8)  null</text>
+<text x="770" y="1014" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    DecisionHistorique  nvarchar(10)  null</text>
+<text x="770" y="1036" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CibleEligible  bit</text>
+<text x="770" y="1058" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    MoyenneCC  decimal(10,6)  null</text>
+<text x="770" y="1080" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    MoyenneTP  decimal(10,6)  null</text>
+<text x="770" y="1102" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesCC  tinyint</text>
+<text x="770" y="1124" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesTP  tinyint</text>
+<text x="770" y="1146" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesExamen  tinyint</text>
+<text x="770" y="1168" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    NbModulesAssiduite  tinyint</text>
+<text x="770" y="1190" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    TauxAbsence  decimal(9,6)  null</text>
+<text x="770" y="1212" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="770" y="1234" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="760" y="1308" width="560" height="394" rx="6" fill="#FFE9C7" stroke="#333" stroke-width="1.2"/>
+<rect x="760" y="1308" width="560" height="34" rx="6" fill="#C77700"/>
+<text x="1040.0" y="1330" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.FactPrediction</text>
+<text x="770" y="1358" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  PredictionKey  bigint  identity</text>
+<text x="770" y="1380" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IDInscription  nvarchar(30)</text>
+<text x="770" y="1402" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  EtudiantKey  int</text>
+<text x="770" y="1424" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  FiliereKey  int</text>
+<text x="770" y="1446" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  PeriodeKey  int</text>
+<text x="770" y="1468" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    PredictionRunID  nvarchar(40)</text>
+<text x="770" y="1490" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ModelName  nvarchar(100)</text>
+<text x="770" y="1512" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ModelVersion  nvarchar(50)</text>
+<text x="770" y="1534" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    DatePrediction  datetime2</text>
+<text x="770" y="1556" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ClassePredite  nvarchar(10)</text>
+<text x="770" y="1578" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ProbabiliteAdmis  decimal(7,6)  null</text>
+<text x="770" y="1600" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ScoreConfiance  decimal(7,6)  null</text>
+<text x="770" y="1622" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    MoyennePredite  decimal(9,6)  null</text>
+<text x="770" y="1644" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    IsPredit  bit</text>
+<text x="770" y="1666" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="770" y="1688" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="1560" y="70" width="470" height="262" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="1560" y="70" width="470" height="34" rx="6" fill="#2F6DB5"/>
+<text x="1795.0" y="92" font-size="15" font-weight="bold" fill="white" text-anchor="middle">dw.DimModule</text>
+<text x="1570" y="120" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  ModuleKey  int  identity</text>
+<text x="1570" y="142" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeModule  nvarchar(30)</text>
+<text x="1570" y="164" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LibelleModule  nvarchar(150)  null</text>
+<text x="1570" y="186" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeFiliere  nvarchar(20)</text>
+<text x="1570" y="208" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    CodeSemestre  nvarchar(5)</text>
+<text x="1570" y="230" font-size="12.5" font-weight="normal" fill="#6A6A6A" xml:space="preserve">ƒ   NumeroSemestre  tinyint  null</text>
+<text x="1570" y="252" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Coefficient  tinyint</text>
+<text x="1570" y="274" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Credits  tinyint  null</text>
+<text x="1570" y="296" font-size="12.5" font-weight="normal" fill="#1B5E20" xml:space="preserve">FK  LoadBatchID  int</text>
+<text x="1570" y="318" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    LoadedAt  datetime2</text>
+<rect x="1560" y="520" width="470" height="240" rx="6" fill="#E6E6E6" stroke="#333" stroke-width="1.2"/>
+<rect x="1560" y="520" width="470" height="34" rx="6" fill="#666666"/>
+<text x="1795.0" y="542" font-size="15" font-weight="bold" fill="white" text-anchor="middle">etl.BatchExecution</text>
+<text x="1570" y="570" font-size="12.5" font-weight="bold" fill="#8A1C1C" xml:space="preserve">PK  BatchID  int  identity</text>
+<text x="1570" y="592" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    JobName  nvarchar(100)</text>
+<text x="1570" y="614" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    BatchType  nvarchar(20)</text>
+<text x="1570" y="636" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    SourceSetHash  char(64)  null</text>
+<text x="1570" y="658" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    StartedAt  datetime2</text>
+<text x="1570" y="680" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    EndedAt  datetime2  null</text>
+<text x="1570" y="702" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Status  nvarchar(10)</text>
+<text x="1570" y="724" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    ExecutedBy  nvarchar(128)</text>
+<text x="1570" y="746" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">    Message  nvarchar(1000)  null</text>
+<text x="30" y="1802" font-size="12" fill="#333">PK = clé primaire, FK = clé étrangère déclarée, ƒ = colonne calculée. Traits pleins : FK vers dimensions ; pointillés : LoadBatchID -&gt; etl.BatchExecution. Les 8 tables stg ont aussi une FK BatchID -&gt; etl.BatchExecution (non dessinées).</text>
+</svg>

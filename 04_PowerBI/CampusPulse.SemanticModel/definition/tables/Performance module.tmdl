@@ -1,0 +1,171 @@
+table 'Performance module'
+	lineageTag: e8a7f11a-f375-575a-866b-f89caab20102
+
+	/// Moyenne des valeurs disponibles, à poids égal par observation inscription-module.
+	measure 'Moyenne CC' = AVERAGE('Performance module'[Note CC])
+		formatString: 0.00
+		displayFolder: Notes observées
+		lineageTag: e18356cc-7f53-532f-a72d-8d1b4540fff7
+
+	/// Moyenne des valeurs disponibles, à poids égal par observation inscription-module.
+	measure 'Moyenne TP' = AVERAGE('Performance module'[Note TP])
+		formatString: 0.00
+		displayFolder: Notes observées
+		lineageTag: 8a814542-8893-5d53-9f82-a12bcd83278f
+
+	/// Moyenne des valeurs disponibles, à poids égal par observation inscription-module.
+	measure 'Moyenne examen' = AVERAGE('Performance module'[Note examen])
+		formatString: 0.00
+		displayFolder: Notes observées
+		lineageTag: 5ab48fc0-16c1-5820-8fdc-23097841d657
+
+	/// Moyenne des valeurs disponibles, à poids égal par observation inscription-module.
+	measure 'Moyenne finale module' = AVERAGE('Performance module'[Note finale])
+		formatString: 0.00
+		displayFolder: Notes observées
+		lineageTag: 8e63d075-2e03-5f17-a8fa-5e5776f6b2ca
+
+	/// Absences additionnées sur les observations d’assiduité valides.
+	measure 'Total des absences' = CALCULATE(SUM('Performance module'[Absences]), KEEPFILTERS('Performance module'[Qualité assiduité] = "OK"))
+		formatString: #,0
+		displayFolder: Assiduité
+		lineageTag: d5700510-4327-5ff5-8c4a-6d4c827a65e3
+
+	/// Séances additionnées sur le même périmètre valide que les absences.
+	measure 'Total des séances éligibles' = CALCULATE(SUM('Performance module'[Séances]), KEEPFILTERS('Performance module'[Qualité assiduité] = "OK"))
+		formatString: #,0
+		displayFolder: Assiduité
+		lineageTag: 556bcbd4-1f9a-5d7e-bd32-a4d49ba05448
+
+	/// Rapport des sommes des absences et des séances éligibles.
+	measure 'Taux d’absentéisme' = DIVIDE([Total des absences], [Total des séances éligibles])
+		formatString: 0.0%
+		displayFolder: Assiduité
+		lineageTag: de450c62-5e65-5ab3-891a-e5332a39cec1
+
+	/// Absentéisme mesuré sur les observations où la note finale et l’assiduité sont disponibles.
+	measure 'Absentéisme sur notes finales' = DIVIDE(CALCULATE(SUM('Performance module'[Absences]), KEEPFILTERS('Performance module'[Qualité assiduité] = "OK"), KEEPFILTERS(NOT ISBLANK('Performance module'[Note finale]))), CALCULATE(SUM('Performance module'[Séances]), KEEPFILTERS('Performance module'[Qualité assiduité] = "OK"), KEEPFILTERS(NOT ISBLANK('Performance module'[Note finale]))))
+		formatString: 0.0%
+		displayFolder: Assiduité
+		lineageTag: 6b848bc2-f1be-5040-a2c7-4a8e28be9acb
+
+	/// Moyenne finale sur les mêmes observations que l’axe d’absentéisme du nuage.
+	measure 'Note finale sur assiduité valide' = CALCULATE(AVERAGE('Performance module'[Note finale]), KEEPFILTERS('Performance module'[Qualité assiduité] = "OK"), KEEPFILTERS(NOT ISBLANK('Performance module'[Note finale])))
+		formatString: 0.00
+		displayFolder: Assiduité
+		lineageTag: 8ec5d695-f499-5c5d-9f4b-f31fee72c8a6
+
+	/// Modules distincts ayant des observations dans le contexte courant.
+	measure 'Nombre de modules' = DISTINCTCOUNT('Performance module'[ModuleKey])
+		formatString: #,0
+		displayFolder: Volumétrie
+		lineageTag: 634be746-f555-5843-8d95-3c4b976ebb77
+
+	/// Une ligne par couple inscription et module.
+	measure 'Observations inscription-module' = COUNTROWS('Performance module')
+		formatString: #,0
+		displayFolder: Volumétrie
+		lineageTag: bfdf7c8f-dff0-5906-b415-4e14b9f6e157
+
+	column IDInscription
+		dataType: string
+		isHidden
+		lineageTag: 0b7179b5-1b10-5325-acfe-46e94f95532a
+		summarizeBy: none
+		sourceColumn: IDInscription
+
+	column EtudiantKey
+		dataType: int64
+		isHidden
+		lineageTag: 791767c4-3077-5d6b-a4c2-4b921c3a0520
+		summarizeBy: none
+		sourceColumn: EtudiantKey
+
+	column FiliereKey
+		dataType: int64
+		isHidden
+		lineageTag: 2d1b8911-4e8e-5484-bfb2-23172df67233
+		summarizeBy: none
+		sourceColumn: FiliereKey
+
+	column PeriodeKey
+		dataType: int64
+		isHidden
+		lineageTag: fdb60276-8379-5fa5-8ca6-c4aca8714980
+		summarizeBy: none
+		sourceColumn: PeriodeKey
+
+	column ModuleKey
+		dataType: int64
+		isHidden
+		lineageTag: 73f7ccb2-a00d-583c-b40f-8cf0881d1e16
+		summarizeBy: none
+		sourceColumn: ModuleKey
+
+	column 'Note CC'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: b726c854-4443-5dae-a4f1-420f4cb25c38
+		summarizeBy: none
+		sourceColumn: NoteCC
+
+	column 'Note TP'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 951287d3-95f9-5007-b6e8-028d6463b907
+		summarizeBy: none
+		sourceColumn: NoteTP
+
+	column 'Note examen'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: ea06d3c5-d58a-52ec-9d38-815908d826f5
+		summarizeBy: none
+		sourceColumn: NoteExamen
+
+	column 'Note finale'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 33d424b4-22d5-59d5-96b7-0a490c719327
+		summarizeBy: none
+		sourceColumn: NoteFinaleModule
+
+	column Séances
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f7cc80d7-e4b8-5e89-8a7f-f73c1c97d974
+		summarizeBy: none
+		sourceColumn: NbSeances
+
+	column Absences
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 7867cfeb-a946-5b99-a294-9bc20cd85a1c
+		summarizeBy: none
+		sourceColumn: NbAbsences
+
+	column 'Qualité assiduité'
+		dataType: string
+		isHidden
+		lineageTag: 80162099-9412-5f9e-9ad6-8b89101c8db4
+		summarizeBy: none
+		sourceColumn: QualiteAssiduite
+
+	partition 'Performance module' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "FactPerformanceModule"]}[Data],
+				    Projection = Table.SelectColumns(RelationsDW, {"IDInscription", "EtudiantKey", "FiliereKey", "PeriodeKey", "ModuleKey", "NoteCC", "NoteTP", "NoteExamen", "NoteFinaleModule", "NbSeances", "NbAbsences", "QualiteAssiduite"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

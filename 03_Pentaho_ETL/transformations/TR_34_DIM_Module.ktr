@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_34_DIM_Module</name>
+    <description>Chargement de dw.DimModule.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>STG_BATCH_ID</name><default_value>0</default_value><description>BatchID du staging complet valide (P3.2) a lire</description></parameter>
+      <parameter><name>DW_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot DW RUNNING</description></parameter>
+      <parameter><name>WORK_DIR</name><default_value>${Internal.Transformation.Filename.Directory}/../work</default_value><description>Dossier des fichiers intermediaires</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Dimension dw.DimModule (SCD type 1). Recherche sur la clé métier UNIQUE CodeModule : insertion si absente, mise à jour sinon. La clé substitut IDENTITY est générée par SQL Server ; un rejeu ne crée aucun doublon. NumeroSemestre est calculé par SQL Server.</note><xloc>60</xloc><yloc>130</yloc><width>760</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire référentiel nettoyé</from><to>Paramètres du lot DW</to><enabled>Y</enabled></hop>
+    <hop><from>Paramètres du lot DW</from><to>Insérer / mettre à jour dw.DimModule</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire référentiel nettoyé</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_modules.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Paramètres du lot DW</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>LoadBatchID</name><variable>${DW_BATCH_ID}</variable><type>Integer</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Insérer / mettre à jour dw.DimModule</name><type>InsertUpdate</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><commit>500</commit><update_bypassed>N</update_bypassed><lookup><schema>dw</schema><table>DimModule</table><key><name>CodeModule</name><field>CodeModule</field><condition>=</condition><name2/></key><value><name>CodeModule</name><rename>CodeModule</rename><update>N</update></value><value><name>LibelleModule</name><rename>LibelleModule</rename><update>Y</update></value><value><name>CodeFiliere</name><rename>CodeFiliere</rename><update>Y</update></value><value><name>CodeSemestre</name><rename>CodeSemestre</rename><update>Y</update></value><value><name>Coefficient</name><rename>Coefficient</rename><update>Y</update></value><value><name>Credits</name><rename>Credits</rename><update>Y</update></value><value><name>LoadBatchID</name><rename>LoadBatchID</rename><update>Y</update></value></lookup>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

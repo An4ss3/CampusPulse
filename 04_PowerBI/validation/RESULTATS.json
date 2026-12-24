@@ -1,0 +1,62 @@
+{
+  "desktop": "2.160.1151.0",
+  "tests": {
+    "Lecture JSON": {
+      "statut": "PASS"
+    },
+    "Structure PBIP et liaison au thème": {
+      "statut": "PASS"
+    },
+    "Schémas officiels PBIR, PBIP, PBISM et thème 2.160": {
+      "statut": "PASS"
+    },
+    "TOM, hiérarchies, relations et références DAX statiques": {
+      "statut": "PASS"
+    },
+    "Champs PBIR, navigation, segments et géométrie": {
+      "statut": "PASS"
+    },
+    "Syntaxe SQL Server (ScriptDom)": {
+      "statut": "PASS"
+    }
+  },
+  "json_projet": 55,
+  "tables": 7,
+  "relations": 10,
+  "hierarchies": 2,
+  "mesures": 28,
+  "rapport": {
+    "pages": [
+      {
+        "nom": "Vue d’ensemble académique",
+        "visuels": 15,
+        "segments": 3
+      },
+      {
+        "nom": "Modules et assiduité",
+        "visuels": 15,
+        "segments": 3
+      },
+      {
+        "nom": "Prévisions S5",
+        "visuels": 14,
+        "segments": 1
+      }
+    ],
+    "types_visuels": [
+      "barChart",
+      "card",
+      "clusteredBarChart",
+      "clusteredColumnChart",
+      "donutChart",
+      "lineChart",
+      "pageNavigator",
+      "pivotTable",
+      "scatterChart",
+      "slicer",
+      "tableEx",
+      "textbox"
+    ],
+    "total_visuels": 44
+  }
+}

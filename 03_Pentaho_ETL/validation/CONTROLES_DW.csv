@@ -1,0 +1,56 @@
+﻿Code;Famille;Controle;Attendu;Reel;Statut;Detail
+T01;Sources;Presence des huit sources Excel;8;8;PASS;
+T02;Sources;Sources inchangees (SHA-256 = audit = SourceFileLog du lot staging);8;8;PASS;
+T03_Filieres;Volumetrie;stg.Filieres lot 4;4;4;PASS;
+T03_Etudiants;Volumetrie;stg.Etudiants lot 4;240;240;PASS;
+T03_Modules;Volumetrie;stg.Modules lot 4;80;80;PASS;
+T03_Periodes;Volumetrie;stg.Periodes lot 4;5;5;PASS;
+T03_Inscriptions;Volumetrie;stg.Inscriptions lot 4;1206;1206;PASS;
+T03_Notes_CC_TP;Volumetrie;stg.Notes_CC_TP lot 4;4805;4805;PASS;
+T03_Assiduite;Volumetrie;stg.Assiduite lot 4;4803;4803;PASS;
+T03_Examens_Finaux;Volumetrie;stg.Examens_Finaux lot 4;3842;3842;PASS;
+T03_TOTAL;Volumetrie;Total staging lot 4;14985;14985;PASS;
+T04_ABS;Volumetrie;Valeurs ABS conservees en staging;9;9;PASS;
+T04_VIDES;Volumetrie;Cellules de mesure vides conservees en staging;14;14;PASS;
+T05_dw.DimFiliere;Volumetrie;Effectif dw.DimFiliere;4;4;PASS;
+T05_dw.DimEtudiant;Volumetrie;Effectif dw.DimEtudiant;240;240;PASS;
+T05_dw.DimModule;Volumetrie;Effectif dw.DimModule;80;80;PASS;
+T05_dw.DimPeriode;Volumetrie;Effectif dw.DimPeriode;5;5;PASS;
+T05_dw.FactPerformanceModule;Volumetrie;Effectif dw.FactPerformanceModule;4800;4800;PASS;
+T05_dw.FactResultatSemestre;Volumetrie;Effectif dw.FactResultatSemestre;1200;1200;PASS;
+T05_dw.FactPrediction;Volumetrie;Lignes dw.FactPrediction chargees par le lot DW;0;0;PASS;
+T06;Integrite;Faits orphelins (cle substitut sans dimension);0;0;PASS;
+T07;Integrite;Performances sans resultat semestriel;0;0;PASS;
+T08;Integrite;Coherence filiere/periode/etudiant entre les deux faits;0;0;PASS;
+T09;Integrite;Module hors plan d'etudes (filiere x semestre);0;0;PASS;
+T10;Unicite;Doublons de cles metier (4 dimensions, 2 faits, IDNote);0;0;PASS;
+T11;Mesures;"Notes hors [0;20] dans le DW";0;0;PASS;
+T12;Mesures;ABS convertis en 0 (qualite ABS avec note non NULL);0;0;PASS;
+T13;Mesures;Absences incoherentes (negatives ou > seances);0;0;PASS;
+T14;Mesures;Repartition des codes qualite = contrat (section 10);{'CC:OK': 4788, 'CC:MANQUANT': 9, 'CC:HORS_BAREME': 3, 'TP:OK': 4792, 'TP:ABS': 6, 'TP:HORS_BAREME': 2, 'EX:OK': 3833, 'EX:ABS': 3, 'EX:HORS_BAREME': 2, 'EX:MANQUANT': 2, 'EX:NON_APPLICABLE': 960, 'AS:OK': 4791, 'AS:ABSENCES_MANQUANTES': 3, 'AS:ABSENCES_SUP_SEANCES': 4, 'AS:ABSENCES_NEGATIVES': 2};{'CC:OK': 4788, 'CC:MANQUANT': 9, 'CC:HORS_BAREME': 3, 'TP:OK': 4792, 'TP:ABS': 6, 'TP:HORS_BAREME': 2, 'EX:NON_APPLICABLE': 960, 'EX:OK': 3833, 'EX:ABS': 3, 'EX:MANQUANT': 2, 'EX:HORS_BAREME': 2, 'AS:OK': 4791, 'AS:ABSENCES_NEGATIVES': 2, 'AS:ABSENCES_MANQUANTES': 3, 'AS:ABSENCES_SUP_SEANCES': 4};PASS;
+T15;Calculs;NoteFinaleModule = 0.30 CC + 0.20 TP + 0.50 Examen (exact);0;0;PASS;
+T16;Calculs;Eligibilite de la cible recalculee;0;0;PASS;
+T17;Calculs;SUM(NoteFinale x Coef) et SUM(Coef) recalcules (exact);0;0;PASS;
+T18;Calculs;MoyenneSemestre = somme ponderee / somme des coefficients;0;0;PASS;
+T19;Calculs;Seuil 12 : Admis ssi somme ponderee >= 12 x somme coef (sans arrondi);0;0;PASS;
+T19b;Calculs;Aucune decision fondee sur une moyenne arrondie (cas 11.995..11.9999);0;0;PASS;moyennes arrondies a 12.00 mais < 12 : 0
+T20;S5;Aucun resultat final, moyenne ou note d'examen pour S5;0;0;PASS;
+T21;S5;Inscriptions S5 disponibles dans FactResultatSemestre;240;240;PASS;
+T22;S5;Inscriptions S5 avec variables explicatives (MoyenneCC non NULL);240;240;PASS;
+T23;Calculs;Resultats historiques eligibles / admis / non admis / non calculables;935/358/577/25;935/358/577/25;PASS;
+T24;Vues ML;Aucune colonne cible dans les vues de variables explicatives;0;0;PASS;[]
+T25;Vues ML;Volumes vues ML (features hist./cibles hist./S5/modules pre-examen);960/960/240/4800;960/960/240/4800;PASS;
+T26;Vues ML;"Cibles eligibles exposees = 935 ; S5 absent des cibles";935/0;935/0;PASS;
+T27;Audit;etl.RejectLog du lot DW = registre d'anomalies de l'audit (source, regle, cle, colonne, ligne, action);103;103;PASS;"absents du journal: [] ; en trop: []"
+T28;Audit;Valeurs brutes tracees = valeurs brutes de l'audit;0;0;PASS;[]
+T29;Audit;Resultats par inscription = simulation de l'audit (decision, somme, eligibilite, MoyenneCC, TauxAbsence);0;0;PASS;1200 inscriptions DW, 1200 simulees
+T30;Audit;Controles Pentaho etl.QualityControl du lot 9 tous PASS;54;54;PASS;
+T31;Lots;Faits et dimensions charges par le lot DW SUCCESS;0;0;PASS;
+T32;Lots;Pilote P3.1 (BatchID=1) preserve : SUCCESS, 4 lignes, jamais lu par le DW;SUCCESS/4/1;SUCCESS/4/1;PASS;
+T33;Lots;Chaque rejet trace une ligne du lot staging 4 (aucune ligne d'un autre lot);0;0;PASS;
+T34;Lots;Un seul lot staging et un seul lot DW SUCCESS pour ces sources;1/1;1/1;PASS;
+T35;Lots;Aucun lot reste RUNNING;0;0;PASS;
+T36;Rejeu;Rejeu complet : staging SKIPPED, DW SKIPPED, aucun nouveau lot, tables DW identiques (lignes et checksums);True;True;PASS;empreinte du lot 9 prise le 2026-12-23T19:21:17
+T37;Rejeu;Reprise apres incident : lot FAILED avec donnees deja chargees, puis nouveau lot SUCCESS sans doublon;True;True;PASS;lots en incident simule : [6, 7, 8]
+T38;Pentaho;Transformations et jobs XML valides;0;0;PASS;
+T39;Pentaho;Aucune etape 'Execute SQL script' (chargements par etapes natives);0;0;PASS;

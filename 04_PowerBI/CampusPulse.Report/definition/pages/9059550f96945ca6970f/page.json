@@ -1,0 +1,135 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "9059550f96945ca6970f",
+  "displayName": "Prévisions S5",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "b1915f00f9765eb39612",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Périodes"
+              }
+            },
+            "Property": "Période"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "p",
+              "Entity": "Périodes",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "p"
+                          }
+                        },
+                        "Property": "Période"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'P2627S5'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F6FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "94c08c121b76587190f0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "8df5407f844b508489bc",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "4b4496bdaa2c59529944",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "3f8d140ba2ce515db40a",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "cf35e118e3975359b5ba",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "35f4a48cfa265a18babd",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "ac5b953f55af5fbdb43e",
+      "type": "DataFilter"
+    },
+    {
+      "source": "bed924ad11725cc3954d",
+      "target": "3c53505427cd5d4a9497",
+      "type": "DataFilter"
+    }
+  ]
+}

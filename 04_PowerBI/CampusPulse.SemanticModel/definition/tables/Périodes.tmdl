@@ -1,0 +1,99 @@
+table Périodes
+	lineageTag: 44c22d28-9d5a-5a79-9a19-af0aee47e2ff
+
+	column PeriodeKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: d07e1d0d-5000-567a-b25f-4973e0ab0505
+		summarizeBy: none
+		sourceColumn: PeriodeKey
+
+	column 'Année universitaire'
+		dataType: string
+		lineageTag: ed517d36-d846-5c56-888e-dead916ffdef
+		summarizeBy: none
+		sourceColumn: AnneeUniversitaire
+
+	column Semestre
+		dataType: string
+		lineageTag: 506e2b92-cb60-577a-85de-5cfe5ef2702e
+		summarizeBy: none
+		sourceColumn: CodeSemestre
+		sortByColumn: 'Ordre du semestre'
+
+	column Période
+		dataType: string
+		lineageTag: 9ae98395-290c-5105-9c6c-f8eabc834216
+		summarizeBy: none
+		sourceColumn: CodePeriode
+		sortByColumn: 'Ordre de la période'
+
+	column 'Début de période'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 6c71aaa6-89d7-5567-886b-b18ff302b5bd
+		summarizeBy: none
+		sourceColumn: DateDebut
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Fin de période'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 99d49026-8465-5c0e-9633-0f7f03070454
+		summarizeBy: none
+		sourceColumn: DateFin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Clôturée
+		dataType: boolean
+		isHidden
+		lineageTag: 25306d73-ae61-59bc-b939-fb6786b8ff19
+		summarizeBy: none
+		sourceColumn: IsCloturee
+
+	column 'Ordre du semestre'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 78f41c5c-004f-5e93-9e0f-905f157df9db
+		summarizeBy: none
+		sourceColumn: NumeroSemestre
+
+	column 'Ordre de la période'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 56bdf4d7-7e2e-5499-822b-eae3246635c5
+		summarizeBy: none
+		sourceColumn: PeriodeOrdre
+
+	hierarchy 'Calendrier universitaire'
+		lineageTag: dd8bb759-a105-5731-b495-a20c1aa66a51
+
+		level 'Année universitaire'
+			lineageTag: 080f8faf-0b60-51b7-afd7-ce4593a90c80
+			column: 'Année universitaire'
+
+		level Semestre
+			lineageTag: 0c240ed8-aba0-54f7-8316-47bf73640a02
+			column: Semestre
+
+		level Période
+			lineageTag: a5c71476-9fbc-51be-aa0c-8d64e1286d5e
+			column: Période
+
+	partition Périodes = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "DimPeriode"]}[Data],
+				    Projection = Table.SelectColumns(RelationsDW, {"PeriodeKey", "AnneeUniversitaire", "CodeSemestre", "CodePeriode", "DateDebut", "DateFin", "IsCloturee", "NumeroSemestre", "PeriodeOrdre"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

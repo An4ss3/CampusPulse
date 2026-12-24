@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_90_CTRL_Reconciliation</name>
+    <description>Controles de reconciliation RC01-RC08 du lot DW (ecrits dans etl.QualityControl).</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>STG_BATCH_ID</name><default_value>0</default_value><description>BatchID du staging complet valide (P3.2) a lire</description></parameter>
+      <parameter><name>DW_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot DW RUNNING</description></parameter>
+      <parameter><name>CTRL_MODE</name><default_value>LOAD</default_value><description>LOAD: ecrit etl.QualityControl ; VERIFY: rejeu, lecture seule</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Réconciliation : volumes staging/retenus/rejetés, dimensions, faits, recalcul indépendant SQL des notes finales, sommes et décisions, absence de résultat S5, rejets par règle = audit (103), unicité des grains, orphelins. Le lot n'est SUCCESS que si tous les contrôles sont PASS.</note><xloc>60</xloc><yloc>108.0</yloc><width>860</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Mode chargement ?</from><to>Écrire etl.QualityControl</to><enabled>Y</enabled></hop>
+    <hop><from>Mode chargement ?</from><to>Rejeu : lecture seule</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer les contrôles RC01-RC08</from><to>Lire le mode</to><enabled>Y</enabled></hop>
+    <hop><from>Lire le mode</from><to>Journaliser les contrôles</to><enabled>Y</enabled></hop>
+    <hop><from>Lire le mode</from><to>Mode chargement ?</to><enabled>Y</enabled></hop>
+    <hop><from>Contrôle en échec (rejeu) ?</from><to>Arrêter : DW incohérent</to><enabled>Y</enabled></hop>
+    <hop><from>Rejeu : lecture seule</from><to>Contrôle en échec (rejeu) ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Calculer les contrôles RC01-RC08</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+DECLARE @stg int = ${STG_BATCH_ID}, @dw int = ${DW_BATCH_ID};
+WITH c(Code, Name, Tbl, Expected, Actual) AS (SELECT * FROM (VALUES
+ ('RC01_ROWSREAD', 'Lignes staging = RowsRead (8 sources)', 'etl.SourceFileLog', (SELECT SUM(RowsRead) FROM etl.SourceFileLog WHERE BatchID=@stg),
+   (SELECT (SELECT COUNT(*) FROM stg.Filieres WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Etudiants WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Modules WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Periodes WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Inscriptions WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@stg))),
+ ('RC02_Filieres', 'Staging Filieres = retenues DW + rejets de ligne', 'stg.Filieres', (SELECT COUNT(*) FROM stg.Filieres WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.DimFiliere) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Filieres' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Etudiants', 'Staging Etudiants = retenues DW + rejets de ligne', 'stg.Etudiants', (SELECT COUNT(*) FROM stg.Etudiants WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.DimEtudiant) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Etudiants' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Modules', 'Staging Modules = retenues DW + rejets de ligne', 'stg.Modules', (SELECT COUNT(*) FROM stg.Modules WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.DimModule) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Modules' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Periodes', 'Staging Periodes = retenues DW + rejets de ligne', 'stg.Periodes', (SELECT COUNT(*) FROM stg.Periodes WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.DimPeriode) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Periodes' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Inscriptions', 'Staging Inscriptions = retenues DW + rejets de ligne', 'stg.Inscriptions', (SELECT COUNT(*) FROM stg.Inscriptions WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.FactResultatSemestre) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Inscriptions' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Inscriptions_RETENUES', 'Lignes Inscriptions retenues = audit', 'stg.Inscriptions', 1200, (SELECT COUNT(*) FROM dw.FactResultatSemestre)),
+ ('RC02_Notes_CC_TP', 'Staging Notes_CC_TP = retenues DW + rejets de ligne', 'stg.Notes_CC_TP', (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDNote IS NOT NULL) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Notes_CC_TP' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Notes_CC_TP_RETENUES', 'Lignes Notes_CC_TP retenues = audit', 'stg.Notes_CC_TP', 4800, (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDNote IS NOT NULL)),
+ ('RC02_Assiduite', 'Staging Assiduite = retenues DW + rejets de ligne', 'stg.Assiduite', (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDAssiduite IS NOT NULL) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Assiduite' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Assiduite_RETENUES', 'Lignes Assiduite retenues = audit', 'stg.Assiduite', 4800, (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDAssiduite IS NOT NULL)),
+ ('RC02_Examens_Finaux', 'Staging Examens_Finaux = retenues DW + rejets de ligne', 'stg.Examens_Finaux', (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@stg), (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDExamen IS NOT NULL) + (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND SourceName=N'Examens_Finaux' AND Action IN (N'REJETER_LIGNE', N'REJETER_LIGNE_CASCADE'))),
+ ('RC02_Examens_Finaux_RETENUES', 'Lignes Examens_Finaux retenues = audit', 'stg.Examens_Finaux', 3840, (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE IDExamen IS NOT NULL)),
+ ('RC03_DimFiliere', 'Effectif dw.DimFiliere', 'dw.DimFiliere', 4, (SELECT COUNT(*) FROM dw.DimFiliere)),
+ ('RC03_DimEtudiant', 'Effectif dw.DimEtudiant', 'dw.DimEtudiant', 240, (SELECT COUNT(*) FROM dw.DimEtudiant)),
+ ('RC03_DimModule', 'Effectif dw.DimModule', 'dw.DimModule', 80, (SELECT COUNT(*) FROM dw.DimModule)),
+ ('RC03_DimPeriode', 'Effectif dw.DimPeriode', 'dw.DimPeriode', 5, (SELECT COUNT(*) FROM dw.DimPeriode)),
+ ('RC04_FactResultat', 'FactResultatSemestre = inscriptions retenues', 'dw.FactResultatSemestre', 1200, (SELECT COUNT(*) FROM dw.FactResultatSemestre)),
+ ('RC04_FactPerf', 'FactPerformanceModule = SUM(NbModulesAttendus)', 'dw.FactPerformanceModule', (SELECT SUM(NbModulesAttendus) FROM dw.FactResultatSemestre), (SELECT COUNT(*) FROM dw.FactPerformanceModule)),
+ ('RC04_FactPerf_4800', 'FactPerformanceModule = 4800', 'dw.FactPerformanceModule', 4800, (SELECT COUNT(*) FROM dw.FactPerformanceModule)),
+ ('RC04_LotFaits', 'Faits portant un autre LoadBatchID', 'dw.Fact*', 0, (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE LoadBatchID<>@dw) + (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE LoadBatchID<>@dw)),
+ ('RC05_SOMME', 'Recalcul SQL de SommeNotesPonderees (ecarts)', 'dw.FactResultatSemestre', 0,
+   (SELECT COUNT(*) FROM dw.FactResultatSemestre r CROSS APPLY (SELECT SUM(p.NoteFinaleModule * p.Coefficient) s FROM dw.FactPerformanceModule p WHERE p.IDInscription=r.IDInscription) x
+    WHERE r.CibleEligible=1 AND (x.s IS NULL OR ABS(x.s - r.SommeNotesPonderees) > 0.000001))),
+ ('RC05_DECISION', 'Decision incoherente avec le seuil 12', 'dw.FactResultatSemestre', 0,
+   (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE CibleEligible=1 AND DecisionHistorique <> CASE WHEN SommeNotesPonderees >= 12 * SommeCoefficients THEN N'Admis' ELSE N'Non admis' END)),
+ ('RC05_NOTEFINALE', 'Recalcul de NoteFinaleModule (ecarts)', 'dw.FactPerformanceModule', 0,
+   (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE NoteFinaleModule IS NOT NULL AND NoteFinaleModule <> 0.30*NoteCC + 0.20*NoteTP + 0.50*NoteExamen)),
+ ('RC06_S5', 'Periode en cours avec decision, moyenne, note examen ou note finale', 'dw.Fact*', 0,
+   (SELECT COUNT(*) FROM dw.FactResultatSemestre r JOIN dw.DimPeriode p ON p.PeriodeKey=r.PeriodeKey WHERE p.IsCloturee=0 AND (r.DecisionHistorique IS NOT NULL OR r.MoyenneSemestre IS NOT NULL OR r.CibleEligible=1 OR r.IsHistorique=1))
+ + (SELECT COUNT(*) FROM dw.FactPerformanceModule f JOIN dw.DimPeriode p ON p.PeriodeKey=f.PeriodeKey WHERE p.IsCloturee=0 AND (f.NoteExamen IS NOT NULL OR f.NoteFinaleModule IS NOT NULL OR f.QualiteExamen<>'NON_APPLICABLE'))),
+ ('RC06_S5_240', 'Inscriptions S5 disponibles', 'dw.FactResultatSemestre', 240,
+   (SELECT COUNT(*) FROM dw.FactResultatSemestre r JOIN dw.DimPeriode p ON p.PeriodeKey=r.PeriodeKey WHERE p.IsCloturee=0)),
+ ('RC06_HIST_960', 'Inscriptions historiques', 'dw.FactResultatSemestre', 960, (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE IsHistorique=1)),
+ ('RC06_ELIGIBLES', 'Cibles eligibles (audit 935)', 'dw.FactResultatSemestre', 935, (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE CibleEligible=1)),
+ ('RC06_ADMIS', 'Admis (audit 358)', 'dw.FactResultatSemestre', 358, (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE DecisionHistorique=N'Admis')),
+ ('RC06_NON_ADMIS', 'Non admis (audit 577)', 'dw.FactResultatSemestre', 577, (SELECT COUNT(*) FROM dw.FactResultatSemestre WHERE DecisionHistorique=N'Non admis')),
+ ('RC06_NOTES_FINALES', 'Notes finales non NULL (audit 3815)', 'dw.FactPerformanceModule', 3815, (SELECT COUNT(*) FROM dw.FactPerformanceModule WHERE NoteFinaleModule IS NOT NULL)),
+ ('RC07_DUP_EXACT', 'RejectLog DUP_EXACT = audit', 'etl.RejectLog', 13, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'DUP_EXACT')),
+ ('RC07_REF_ETUDIANT_INCONNU', 'RejectLog REF_ETUDIANT_INCONNU = audit', 'etl.RejectLog', 2, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'REF_ETUDIANT_INCONNU')),
+ ('RC07_REF_INSCRIPTION_REJETEE', 'RejectLog REF_INSCRIPTION_REJETEE = audit', 'etl.RejectLog', 1, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'REF_INSCRIPTION_REJETEE')),
+ ('RC07_NOTE_MANQUANTE', 'RejectLog NOTE_MANQUANTE = audit', 'etl.RejectLog', 11, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'NOTE_MANQUANTE')),
+ ('RC07_NOTE_ABS', 'RejectLog NOTE_ABS = audit', 'etl.RejectLog', 9, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'NOTE_ABS')),
+ ('RC07_NOTE_HORS_BAREME', 'RejectLog NOTE_HORS_BAREME = audit', 'etl.RejectLog', 7, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'NOTE_HORS_BAREME')),
+ ('RC07_ABSENCES_MANQUANTES', 'RejectLog ABSENCES_MANQUANTES = audit', 'etl.RejectLog', 3, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'ABSENCES_MANQUANTES')),
+ ('RC07_ABSENCES_SUP_SEANCES', 'RejectLog ABSENCES_SUP_SEANCES = audit', 'etl.RejectLog', 4, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'ABSENCES_SUP_SEANCES')),
+ ('RC07_ABSENCES_NEGATIVES', 'RejectLog ABSENCES_NEGATIVES = audit', 'etl.RejectLog', 2, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'ABSENCES_NEGATIVES')),
+ ('RC07_DATE_AVANT_ENTREE', 'RejectLog DATE_AVANT_ENTREE = audit', 'etl.RejectLog', 26, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'DATE_AVANT_ENTREE')),
+ ('RC07_CIBLE_NON_CALCULABLE', 'RejectLog CIBLE_NON_CALCULABLE = audit', 'etl.RejectLog', 25, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw AND RuleCode=N'CIBLE_NON_CALCULABLE')),
+ ('RC07_TOTAL', 'RejectLog du lot DW = 103 anomalies de l''audit', 'etl.RejectLog', 103, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@dw)),
+ ('RC08_DOUBLON_PERF', 'Doublons de grain FactPerformanceModule', 'dw.FactPerformanceModule', 0, (SELECT COUNT(*) - COUNT(DISTINCT CONCAT(IDInscription, '|', ModuleKey)) FROM dw.FactPerformanceModule)),
+ ('RC08_DOUBLON_RES', 'Doublons de grain FactResultatSemestre', 'dw.FactResultatSemestre', 0, (SELECT COUNT(*) - COUNT(DISTINCT IDInscription) FROM dw.FactResultatSemestre)),
+ ('RC08_ORPHELINS', 'Faits orphelins (sans dimension)', 'dw.Fact*', 0,
+   (SELECT COUNT(*) FROM dw.FactPerformanceModule f WHERE NOT EXISTS (SELECT 1 FROM dw.DimEtudiant d WHERE d.EtudiantKey=f.EtudiantKey) OR NOT EXISTS (SELECT 1 FROM dw.DimModule d WHERE d.ModuleKey=f.ModuleKey) OR NOT EXISTS (SELECT 1 FROM dw.DimPeriode d WHERE d.PeriodeKey=f.PeriodeKey) OR NOT EXISTS (SELECT 1 FROM dw.DimFiliere d WHERE d.FiliereKey=f.FiliereKey))
+ + (SELECT COUNT(*) FROM dw.FactPerformanceModule f WHERE NOT EXISTS (SELECT 1 FROM dw.FactResultatSemestre r WHERE r.IDInscription=f.IDInscription))),
+ ('RC08_PREDICTION_VIDE', 'Aucune prediction ecrite par le lot DW', 'dw.FactPrediction', 0, (SELECT COUNT(*) FROM dw.FactPrediction WHERE LoadBatchID=@dw))
+) v(a,b,c,d,e))
+SELECT @dw AS BatchID, CAST(Code AS nvarchar(60)) AS ControlCode, CAST(Name AS nvarchar(200)) AS ControlName,
+       CAST(Tbl AS nvarchar(128)) AS TargetTable, CAST(Expected AS decimal(18,4)) AS ExpectedValue,
+       CAST(Actual AS decimal(18,4)) AS ActualValue,
+       CAST(CASE WHEN Expected = Actual THEN 'PASS' ELSE 'FAIL' END AS nvarchar(10)) AS Status,
+       CAST(CONCAT('STAGING_BATCH_ID=', @stg) AS nvarchar(1000)) AS Details,
+       CAST(CONCAT('CTRL=', Code, '|', CASE WHEN Expected = Actual THEN 'PASS' ELSE 'FAIL' END, '|', Expected, '|', Actual) AS nvarchar(300)) AS Trace
+FROM c;
+]]></sql>
+    <limit>0</limit><lookup></lookup><execute_each_row>N</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire le mode</name><type>GetVariable</type><distribute>N</distribute><copies>1</copies>
+    <fields><field><name>Mode</name><variable>${CTRL_MODE}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser les contrôles</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>Trace</name></field></fields>
+    <GUI><xloc>480</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Mode chargement ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Écrire etl.QualityControl</send_true_to><send_false_to>Rejeu : lecture seule</send_false_to><compare><condition><negated>N</negated><leftvalue>Mode</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>LOAD</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Écrire etl.QualityControl</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>etl</schema><table>QualityControl</table><commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly><tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table><return_keys>N</return_keys><return_field/><fields><field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field><field><column_name>ControlCode</column_name><stream_name>ControlCode</stream_name></field><field><column_name>ControlName</column_name><stream_name>ControlName</stream_name></field><field><column_name>TargetTable</column_name><stream_name>TargetTable</stream_name></field><field><column_name>ExpectedValue</column_name><stream_name>ExpectedValue</stream_name></field><field><column_name>ActualValue</column_name><stream_name>ActualValue</stream_name></field><field><column_name>Status</column_name><stream_name>Status</stream_name></field><field><column_name>Details</column_name><stream_name>Details</stream_name></field></fields>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rejeu : lecture seule</name><type>Dummy</type><distribute>Y</distribute><copies>1</copies>
+
+    <GUI><xloc>680</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Contrôle en échec (rejeu) ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Arrêter : DW incohérent</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>Status</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>FAIL</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>880</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Arrêter : DW incohérent</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Un contrôle de réconciliation échoue lors du rejeu</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>1080</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

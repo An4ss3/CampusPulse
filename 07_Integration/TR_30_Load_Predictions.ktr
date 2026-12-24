@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_30_Load_Predictions</name>
+    <description>Valide l'export CSV des predictions S5, resout les cles substituts et alimente dw.FactPrediction (tout ou rien).</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>CSV_FILE</name><default_value>${Internal.Transformation.Filename.Directory}/../06_DataMining/predictions/sql/predictions_s5.csv</default_value><description>Export definitif des predictions S5 (mode SQL)</description></parameter>
+      <parameter><name>PRED_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot PREDICTIONS RUNNING</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Validation ligne à ligne : champs obligatoires, identifiant, doublon, inscription connue et ouverte en S5 (jamais historique), RunID et date, classe dans {Admis, Non admis}, probabilité et score dans [0;1], ScoreConfiance = P(Admis) si Admis sinon 1 - P(Admis), classe cohérente avec P(Admis) (seuil 0,5), moyenne dans [0;20].</note><xloc>60</xloc><yloc>64.0</yloc><width>980</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+    <notepad><note>Tout ou rien : les lignes valides ne sont chargées que si aucun rejet, effectif = inscriptions S5 du DW, un seul RunID et en-tête conforme. Sinon arrêt du job et rejets tracés dans etl.RejectLog.</note><xloc>1660</xloc><yloc>746.0</yloc><width>760</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>228</backgroundcolorgreen><backgroundcolorblue>225</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+    <notepad><note>Insert/Update sur la clé UNIQUE (IDInscription, ModelVersion, PredictionRunID) : un rejeu ne duplique rien ; un nouvel export (autre RunID) est conservé comme nouvelle version.</note><xloc>2460</xloc><yloc>64.0</yloc><width>560</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>225</backgroundcolorred><backgroundcolorgreen>245</backgroundcolorgreen><backgroundcolorblue>225</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire l'export CSV</from><to>Paramètres du lot</to><enabled>Y</enabled></hop>
+    <hop><from>Paramètres du lot</from><to>Trier par inscription</to><enabled>Y</enabled></hop>
+    <hop><from>Trier par inscription</from><to>Repérer 1re occurrence</to><enabled>Y</enabled></hop>
+    <hop><from>Repérer 1re occurrence</from><to>Rechercher l'inscription (FactResultatSemestre)</to><enabled>Y</enabled></hop>
+    <hop><from>Rechercher l'inscription (FactResultatSemestre)</from><to>Rechercher la période</to><enabled>Y</enabled></hop>
+    <hop><from>Rechercher la période</from><to>Valider la ligne de prédiction</to><enabled>Y</enabled></hop>
+    <hop><from>Ligne valide ?</from><to>Typer la prédiction</to><enabled>Y</enabled></hop>
+    <hop><from>Ligne valide ?</from><to>Préparer le rejet</to><enabled>Y</enabled></hop>
+    <hop><from>Valider la ligne de prédiction</from><to>Ligne valide ?</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer le rejet</from><to>Format RejectLog</to><enabled>Y</enabled></hop>
+    <hop><from>Format RejectLog</from><to>Écrire etl.RejectLog</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer le rejet</from><to>Compter les rejets</to><enabled>Y</enabled></hop>
+    <hop><from>Typer la prédiction</from><to>Compter les lignes valides</to><enabled>Y</enabled></hop>
+    <hop><from>Lire l'en-tête du CSV</from><to>Contrôler l'en-tête</to><enabled>Y</enabled></hop>
+    <hop><from>Contrôler l'en-tête</from><to>Garder le contrôle d'en-tête</to><enabled>Y</enabled></hop>
+    <hop><from>Compter les rejets</from><to>Assembler les compteurs</to><enabled>Y</enabled></hop>
+    <hop><from>Compter les lignes valides</from><to>Assembler les compteurs</to><enabled>Y</enabled></hop>
+    <hop><from>Compter les inscriptions S5 attendues</from><to>Assembler les compteurs</to><enabled>Y</enabled></hop>
+    <hop><from>Garder le contrôle d'en-tête</from><to>Assembler les compteurs</to><enabled>Y</enabled></hop>
+    <hop><from>Assembler les compteurs</from><to>Décider tout ou rien</to><enabled>Y</enabled></hop>
+    <hop><from>Décider tout ou rien</from><to>Journaliser le bilan</to><enabled>Y</enabled></hop>
+    <hop><from>Typer la prédiction</from><to>Appliquer la décision</to><enabled>Y</enabled></hop>
+    <hop><from>Décider tout ou rien</from><to>Garder le verdict</to><enabled>Y</enabled></hop>
+    <hop><from>Garder le verdict</from><to>Appliquer la décision</to><enabled>Y</enabled></hop>
+    <hop><from>Export accepté ?</from><to>Convertir la date</to><enabled>Y</enabled></hop>
+    <hop><from>Export accepté ?</from><to>Refuser l'export</to><enabled>Y</enabled></hop>
+    <hop><from>Appliquer la décision</from><to>Export accepté ?</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir la date</from><to>Insérer / mettre à jour dw.FactPrediction</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire l'export CSV</name><type>CsvInput</type><distribute>Y</distribute><copies>1</copies>
+    <filename>${CSV_FILE}</filename><filename_field/><rownum_field>NumLigne</rownum_field><include_filename>N</include_filename><separator>,</separator><enclosure>"</enclosure><header>Y</header><buffer_size>50000</buffer_size><lazy_conversion>N</lazy_conversion><add_filename_result>N</add_filename_result><parallel>N</parallel><newline_possible>N</newline_possible><encoding>UTF-8</encoding><fields><field><name>IDInscription</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>PredictionRunID</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>ModelName</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>ModelVersion</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>DatePrediction</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>ClassePredite</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>ProbabiliteAdmis</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>ScoreConfiance</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>MoyennePredite</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>IsPredit</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Paramètres du lot</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>PredBatchID</name><variable>${PRED_BATCH_ID}</variable><type>Integer</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>Fichier</name><variable>${CSV_FILE}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Trier par inscription</name><type>SortRows</type><distribute>Y</distribute><copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory><prefix>cp</prefix><sort_size>1000000</sort_size><free_memory/><compress>N</compress><compress_variable/><unique_rows>N</unique_rows><fields><field><name>IDInscription</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field><field><name>NumLigne</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field></fields>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Repérer 1re occurrence</name><type>GroupBy</type><distribute>Y</distribute><copies>1</copies>
+    <all_rows>Y</all_rows><ignore_aggregate>N</ignore_aggregate><field_ignore/><directory>%%java.io.tmpdir%%</directory><prefix>grp</prefix><add_linenr>N</add_linenr><linenr_fieldname/><give_back_row>N</give_back_row><group><field><name>IDInscription</name></field></group><fields><field><aggregate>Premiere</aggregate><subject>NumLigne</subject><type>MIN</type><valuefield></valuefield></field><field><aggregate>NbOcc</aggregate><subject>NumLigne</subject><type>COUNT_ANY</type><valuefield></valuefield></field></fields>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechercher l'inscription (FactResultatSemestre)</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>FactResultatSemestre</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>IDInscription</name><field>IDInscription</field><condition>=</condition><name2/></key><value><name>EtudiantKey</name><rename>EtudiantKey</rename><default/><type>Integer</type></value><value><name>FiliereKey</name><rename>FiliereKey</rename><default/><type>Integer</type></value><value><name>PeriodeKey</name><rename>PeriodeKey</rename><default/><type>Integer</type></value></lookup>
+    <GUI><xloc>880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechercher la période</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>DimPeriode</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>PeriodeKey</name><field>PeriodeKey</field><condition>=</condition><name2/></key><value><name>CodeSemestre</name><rename>CodeSemestre</rename><default/><type>String</type></value><value><name>Statut</name><rename>StatutPeriode</rename><default/><type>String</type></value></lookup>
+    <GUI><xloc>1080</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Valider la ligne de prédiction</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>Regle</field_name><formula_string>NbOcc.longValue() &gt; 1 &amp;&amp; NumLigne.longValue() != Premiere.longValue() ? "PRED_DOUBLON" : (IDInscription == null || IDInscription.trim().length() == 0) || (PredictionRunID == null || PredictionRunID.trim().length() == 0) || (ModelName == null || ModelName.trim().length() == 0) || (ModelVersion == null || ModelVersion.trim().length() == 0) || (DatePrediction == null || DatePrediction.trim().length() == 0) || (ClassePredite == null || ClassePredite.trim().length() == 0) || (ProbabiliteAdmis == null || ProbabiliteAdmis.trim().length() == 0) || (ScoreConfiance == null || ScoreConfiance.trim().length() == 0) || (MoyennePredite == null || MoyennePredite.trim().length() == 0) || (IsPredit == null || IsPredit.trim().length() == 0) ? "PRED_CHAMP_OBLIGATOIRE" : !IDInscription.matches("INS_P[0-9]{4}S[0-9]+_[0-9]{4}") ? "PRED_ID_INVALIDE" : EtudiantKey == null ? "PRED_INSCRIPTION_INCONNUE" : (!"En_cours".equals(StatutPeriode) || !"S5".equals(CodeSemestre)) ? "PRED_HORS_S5" : !PredictionRunID.matches("[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}") ? "PRED_RUNID_INVALIDE" : !DatePrediction.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}") ? "PRED_DATE_INVALIDE" : (!"Admis".equals(ClassePredite) &amp;&amp; !"Non admis".equals(ClassePredite)) ? "PRED_CLASSE_INVALIDE" : !((!(ProbabiliteAdmis == null || ProbabiliteAdmis.trim().length() == 0) &amp;&amp; ProbabiliteAdmis.trim().matches("[0-9]+(\\.[0-9]+)?")) &amp;&amp; new java.math.BigDecimal(ProbabiliteAdmis.trim()).compareTo(java.math.BigDecimal.ONE) &lt;= 0) ? "PRED_PROBABILITE_INVALIDE" : !((!(ScoreConfiance == null || ScoreConfiance.trim().length() == 0) &amp;&amp; ScoreConfiance.trim().matches("[0-9]+(\\.[0-9]+)?")) &amp;&amp; new java.math.BigDecimal(ScoreConfiance.trim()).compareTo(java.math.BigDecimal.ONE) &lt;= 0) ? "PRED_SCORE_INVALIDE" : !(new java.math.BigDecimal(ScoreConfiance.trim()).subtract("Admis".equals(ClassePredite) ? new java.math.BigDecimal(ProbabiliteAdmis.trim()) : java.math.BigDecimal.ONE.subtract(new java.math.BigDecimal(ProbabiliteAdmis.trim()))).abs().compareTo(new java.math.BigDecimal("0.0000015")) &lt;= 0) ? "PRED_SCORE_DEFINITION" : !(("Admis".equals(ClassePredite) &amp;&amp; new java.math.BigDecimal(ProbabiliteAdmis.trim()).compareTo(new java.math.BigDecimal("0.5")) &gt;= 0) || ("Non admis".equals(ClassePredite) &amp;&amp; new java.math.BigDecimal(ProbabiliteAdmis.trim()).compareTo(new java.math.BigDecimal("0.5")) &lt;= 0)) ? "PRED_CLASSE_PROBABILITE" : !((!(MoyennePredite == null || MoyennePredite.trim().length() == 0) &amp;&amp; MoyennePredite.trim().matches("[0-9]+(\\.[0-9]+)?")) &amp;&amp; new java.math.BigDecimal(MoyennePredite.trim()).compareTo(new java.math.BigDecimal(20)) &lt;= 0) ? "PRED_MOYENNE_HORS_BORNES" : !"1".equals(IsPredit.trim()) ? "PRED_ISPREDIT_INVALIDE" : null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>Colonne</field_name><formula_string>Regle == null ? null : Regle.equals("PRED_DOUBLON") || Regle.startsWith("PRED_INSCRIPTION") || Regle.equals("PRED_HORS_S5") || Regle.equals("PRED_ID_INVALIDE") ? "IDInscription" : Regle.equals("PRED_RUNID_INVALIDE") ? "PredictionRunID" : Regle.equals("PRED_DATE_INVALIDE") ? "DatePrediction" : Regle.equals("PRED_CLASSE_INVALIDE") || Regle.equals("PRED_CLASSE_PROBABILITE") ? "ClassePredite" : Regle.equals("PRED_PROBABILITE_INVALIDE") ? "ProbabiliteAdmis" : Regle.startsWith("PRED_SCORE") ? "ScoreConfiance" : Regle.equals("PRED_MOYENNE_HORS_BORNES") ? "MoyennePredite" : Regle.equals("PRED_ISPREDIT_INVALIDE") ? "IsPredit" : "*"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>Brut</field_name><formula_string>IDInscription + "," + PredictionRunID + "," + ClassePredite + "," + ProbabiliteAdmis + "," + ScoreConfiance + "," + MoyennePredite</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ligne valide ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Typer la prédiction</send_true_to><send_false_to>Préparer le rejet</send_false_to><compare><condition><negated>N</negated><leftvalue>Regle</leftvalue><function>IS NULL</function><rightvalue></rightvalue></condition></compare>
+    <GUI><xloc>1480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Préparer le rejet</name><type>Janino</type><distribute>N</distribute><copies>1</copies>
+    <formula><field_name>R_BatchID</field_name><formula_string>PredBatchID</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceName</field_name><formula_string>"Predictions"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceFile</field_name><formula_string>new java.io.File(Fichier).getName()</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceRowNumber</field_name><formula_string>Long.valueOf(NumLigne.longValue() + 1)</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_BusinessKey</field_name><formula_string>(IDInscription == null ? "" : IDInscription) + "|" + (PredictionRunID == null ? "" : PredictionRunID)</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_ColumnName</field_name><formula_string>Colonne</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RawValue</field_name><formula_string>Brut.length() &gt; 500 ? Brut.substring(0, 500) : Brut</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RuleCode</field_name><formula_string>Regle</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Action</field_name><formula_string>"REJETER_LIGNE"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Description</field_name><formula_string>"Prediction rejetee par la validation de l'export: " + Regle</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1480</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Format RejectLog</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>R_BatchID</name><rename>BatchID</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceName</name><rename>SourceName</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceFile</name><rename>SourceFile</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceRowNumber</name><rename>SourceRowNumber</rename><length>-2</length><precision>-2</precision></field><field><name>R_BusinessKey</name><rename>BusinessKey</rename><length>-2</length><precision>-2</precision></field><field><name>R_ColumnName</name><rename>ColumnName</rename><length>-2</length><precision>-2</precision></field><field><name>R_RawValue</name><rename>RawValue</rename><length>-2</length><precision>-2</precision></field><field><name>R_RuleCode</name><rename>RuleCode</rename><length>-2</length><precision>-2</precision></field><field><name>R_Action</name><rename>Action</rename><length>-2</length><precision>-2</precision></field><field><name>R_Description</name><rename>Description</rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>1680</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Écrire etl.RejectLog</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>etl</schema><table>RejectLog</table><commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly><tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table><return_keys>N</return_keys><return_field/><fields><field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field><field><column_name>SourceName</column_name><stream_name>SourceName</stream_name></field><field><column_name>SourceFile</column_name><stream_name>SourceFile</stream_name></field><field><column_name>SourceRowNumber</column_name><stream_name>SourceRowNumber</stream_name></field><field><column_name>BusinessKey</column_name><stream_name>BusinessKey</stream_name></field><field><column_name>ColumnName</column_name><stream_name>ColumnName</stream_name></field><field><column_name>RawValue</column_name><stream_name>RawValue</stream_name></field><field><column_name>RuleCode</column_name><stream_name>RuleCode</stream_name></field><field><column_name>Action</column_name><stream_name>Action</stream_name></field><field><column_name>Description</column_name><stream_name>Description</stream_name></field></fields>
+    <GUI><xloc>1880</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Compter les rejets</name><type>GroupBy</type><distribute>Y</distribute><copies>1</copies>
+    <all_rows>N</all_rows><ignore_aggregate>N</ignore_aggregate><field_ignore/><directory>%%java.io.tmpdir%%</directory><prefix>grp</prefix><add_linenr>N</add_linenr><linenr_fieldname/><give_back_row>Y</give_back_row><group></group><fields><field><aggregate>NbRejets</aggregate><subject>R_RuleCode</subject><type>COUNT_ANY</type><valuefield></valuefield></field></fields>
+    <GUI><xloc>1680</xloc><yloc>580</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Typer la prédiction</name><type>Janino</type><distribute>N</distribute><copies>1</copies>
+    <formula><field_name>ProbVal</field_name><formula_string>new java.math.BigDecimal(ProbabiliteAdmis.trim())</formula_string><value_type>BigNumber</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>ScoreVal</field_name><formula_string>new java.math.BigDecimal(ScoreConfiance.trim())</formula_string><value_type>BigNumber</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>MoyenneVal</field_name><formula_string>new java.math.BigDecimal(MoyennePredite.trim())</formula_string><value_type>BigNumber</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>IsPreditVal</field_name><formula_string>Long.valueOf(1)</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Compter les lignes valides</name><type>GroupBy</type><distribute>Y</distribute><copies>1</copies>
+    <all_rows>N</all_rows><ignore_aggregate>N</ignore_aggregate><field_ignore/><directory>%%java.io.tmpdir%%</directory><prefix>grp</prefix><add_linenr>N</add_linenr><linenr_fieldname/><give_back_row>Y</give_back_row><group></group><fields><field><aggregate>NbValides</aggregate><subject>IDInscription</subject><type>COUNT_ANY</type><valuefield></valuefield></field><field><aggregate>NbRuns</aggregate><subject>PredictionRunID</subject><type>COUNT_DISTINCT</type><valuefield></valuefield></field></fields>
+    <GUI><xloc>1680</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Compter les inscriptions S5 attendues</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[SELECT COUNT(*) AS NbS5 FROM dw.FactResultatSemestre r JOIN dw.DimPeriode p ON p.PeriodeKey = r.PeriodeKey WHERE p.Statut = N'En_cours' AND r.IsHistorique = 0]]></sql>
+    <limit>0</limit><lookup></lookup><execute_each_row>N</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>1880</xloc><yloc>690</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire l'en-tête du CSV</name><type>LoadFileInput</type><distribute>Y</distribute><copies>1</copies>
+    <include>N</include><include_field/><rownum>N</rownum><addresultfile>N</addresultfile><IsIgnoreEmptyFile>N</IsIgnoreEmptyFile><IsIgnoreMissingPath>N</IsIgnoreMissingPath><rownum_field/><encoding>UTF-8</encoding><file><name>${CSV_FILE}</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders></file><fields><field><name>Texte</name><element_type>content</element_type><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field></fields><limit>0</limit><IsInFields>N</IsInFields><DynamicFilenameField/><shortFileFieldName/><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/><uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/>
+    <GUI><xloc>2080</xloc><yloc>690</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Contrôler l'en-tête</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>EnteteOK</field_name><formula_string>Texte.split("\\r?\\n")[0].equals("IDInscription,PredictionRunID,ModelName,ModelVersion,DatePrediction,ClassePredite,ProbabiliteAdmis,ScoreConfiance,MoyennePredite,IsPredit") ? "O" : "N"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>NbLignesFichier</field_name><formula_string>Long.valueOf(Texte.trim().split("\\r?\\n").length - 1)</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>2280</xloc><yloc>690</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Garder le contrôle d'en-tête</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>EnteteOK</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>NbLignesFichier</name><rename></rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>2480</xloc><yloc>690</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Assembler les compteurs</name><type>JoinRows</type><distribute>Y</distribute><copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory><prefix>gate</prefix><cache_size>500</cache_size><main/><compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <GUI><xloc>2080</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Décider tout ou rien</name><type>Janino</type><distribute>N</distribute><copies>1</copies>
+    <formula><field_name>Verdict</field_name><formula_string>((NbRejets == null || NbRejets.longValue() == 0) &amp;&amp; NbValides != null &amp;&amp; NbValides.longValue() == NbS5.longValue() &amp;&amp; NbRuns.longValue() == 1 &amp;&amp; "O".equals(EnteteOK) &amp;&amp; NbLignesFichier.longValue() == NbValides.longValue()) ? "CHARGER" : "REFUSER"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>Bilan</field_name><formula_string>"PRED_GATE=" + "rejets=" + NbRejets + "|valides=" + NbValides + "|attendues=" + NbS5 + "|runs=" + NbRuns + "|entete=" + EnteteOK + "|lignes_fichier=" + NbLignesFichier</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>2280</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser le bilan</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>Bilan</name></field></fields>
+    <GUI><xloc>2480</xloc><yloc>580</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Appliquer la décision</name><type>JoinRows</type><distribute>Y</distribute><copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory><prefix>apply</prefix><cache_size>500</cache_size><main>Typer la prédiction</main><compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <GUI><xloc>2280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Garder le verdict</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>Verdict</name><rename></rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>2480</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Export accepté ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Convertir la date</send_true_to><send_false_to>Refuser l'export</send_false_to><compare><condition><negated>N</negated><leftvalue>Verdict</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>CHARGER</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>2480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Refuser l'export</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Export de predictions refuse (rejets, effectif, en-tete ou RunID non conformes)</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>2480</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Convertir la date</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>IDInscription</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>EtudiantKey</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>FiliereKey</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>PeriodeKey</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>PredictionRunID</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>ModelName</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>ModelVersion</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>DatePrediction</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>ClassePredite</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>ProbVal</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>ScoreVal</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>MoyenneVal</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>IsPreditVal</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>PredBatchID</name><rename></rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified><meta><name>DatePrediction</name><rename>DatePrediction</rename><type>Date</type><length>-2</length><precision>-2</precision><conversion_mask>yyyy-MM-dd HH:mm:ss</conversion_mask><date_format_lenient>N</date_format_lenient><date_format_locale/><date_format_timezone/><lenient_string_to_number>N</lenient_string_to_number><encoding/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/><storage_type/></meta></fields>
+    <GUI><xloc>2680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Insérer / mettre à jour dw.FactPrediction</name><type>InsertUpdate</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><commit>500</commit><update_bypassed>N</update_bypassed><lookup><schema>dw</schema><table>FactPrediction</table><key><name>IDInscription</name><field>IDInscription</field><condition>=</condition><name2/></key><key><name>ModelVersion</name><field>ModelVersion</field><condition>=</condition><name2/></key><key><name>PredictionRunID</name><field>PredictionRunID</field><condition>=</condition><name2/></key><value><name>IDInscription</name><rename>IDInscription</rename><update>N</update></value><value><name>ModelVersion</name><rename>ModelVersion</rename><update>N</update></value><value><name>PredictionRunID</name><rename>PredictionRunID</rename><update>N</update></value><value><name>EtudiantKey</name><rename>EtudiantKey</rename><update>Y</update></value><value><name>FiliereKey</name><rename>FiliereKey</rename><update>Y</update></value><value><name>PeriodeKey</name><rename>PeriodeKey</rename><update>Y</update></value><value><name>ModelName</name><rename>ModelName</rename><update>Y</update></value><value><name>DatePrediction</name><rename>DatePrediction</rename><update>Y</update></value><value><name>ClassePredite</name><rename>ClassePredite</rename><update>Y</update></value><value><name>ProbabiliteAdmis</name><rename>ProbVal</rename><update>Y</update></value><value><name>ScoreConfiance</name><rename>ScoreVal</rename><update>Y</update></value><value><name>MoyennePredite</name><rename>MoyenneVal</rename><update>Y</update></value><value><name>IsPredit</name><rename>IsPreditVal</rename><update>Y</update></value><value><name>LoadBatchID</name><rename>PredBatchID</rename><update>Y</update></value></lookup>
+    <GUI><xloc>2880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

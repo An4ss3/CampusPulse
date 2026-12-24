@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_10_DW_Lot</name>
+    <description>Ouvre, clot ou met en echec le lot DW; controle le rejeu par empreinte DW distincte du staging.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>ACTION</name><default_value>INIT</default_value><description>INIT, COMPLETE ou FAILED</description></parameter>
+      <parameter><name>STG_BATCH_ID</name><default_value>0</default_value><description>BatchID du staging complet valide (P3.2) a lire</description></parameter>
+      <parameter><name>DW_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot DW RUNNING</description></parameter>
+      <parameter><name>DETAIL</name><default_value></default_value><description>Motif d'echec eventuel</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Clé de rejeu DW = SHA-256('CampusPulse/DW/v1:' + empreinte canonique des 8 sources), distincte de celle du staging : un staging déjà réussi n'empêche pas le premier chargement du DW. Un lot DW SUCCESS existant -&gt; SKIPPED (rien n'est rechargé). Un lot FAILED est relancé dans un nouveau lot.</note><xloc>60</xloc><yloc>130</yloc><width>860</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Clôture en échec ?</from><to>Signaler l'échec du lot</to><enabled>Y</enabled></hop>
+    <hop><from>Lire les paramètres du lot</from><to>Gérer le lot DW</to><enabled>Y</enabled></hop>
+    <hop><from>Gérer le lot DW</from><to>Journaliser le résultat</to><enabled>Y</enabled></hop>
+    <hop><from>Journaliser le résultat</from><to>Publier DW_BATCH_ID et DW_STATUS</to><enabled>Y</enabled></hop>
+    <hop><from>Publier DW_BATCH_ID et DW_STATUS</from><to>Clôture en échec ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire les paramètres du lot</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>Action</name><variable>${ACTION}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>StgBatchID</name><variable>${STG_BATCH_ID}</variable><type>Integer</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>DwBatchIn</name><variable>${DW_BATCH_ID}</variable><type>Integer</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>Detail</name><variable>${DETAIL}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Gérer le lot DW</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @action varchar(10)=?, @stg int=?, @dw int=?, @detail nvarchar(400)=?;
+DECLARE @job nvarchar(100)=N'P3.3_DW_COMPLET', @canon char(64), @dwHash char(64), @status varchar(10), @batch int=@dw;
+SELECT @canon = SUBSTRING(Message, CHARINDEX('SourceSetSHA256=', Message) + 16, 64)
+FROM etl.BatchExecution
+WHERE BatchID=@stg AND JobName=N'P3.2_STAGING_COMPLET' AND Status=N'SUCCESS' AND Message LIKE 'SourceSetSHA256=%';
+IF @canon IS NULL THROW 51020, 'STG_BATCH_ID ne designe pas un lot staging complet SUCCESS.', 1;
+SET @dwHash = LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', 'CampusPulse/DW/v1:' + @canon), 2));
+BEGIN TRANSACTION;
+IF @action='INIT'
+BEGIN
+    SET @batch=NULL;
+    SELECT @batch=BatchID FROM etl.BatchExecution WITH (UPDLOCK, HOLDLOCK)
+    WHERE BatchType=N'SOURCES_DW' AND SourceSetHash=@dwHash AND Status=N'SUCCESS';
+    IF @batch IS NOT NULL SET @status='SKIPPED';
+    ELSE
+    BEGIN
+        INSERT etl.BatchExecution (JobName, BatchType, SourceSetHash, Status, Message)
+        VALUES (@job, N'SOURCES_DW', @dwHash, N'RUNNING', CONCAT('STAGING_BATCH_ID=', @stg, '; SourceSetSHA256=', @canon, '; DW en cours'));
+        SET @batch=CONVERT(int, SCOPE_IDENTITY());
+        SET @status='RUNNING';
+    END
+END
+ELSE IF @action IN ('COMPLETE','FAILED')
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM etl.BatchExecution WITH (UPDLOCK, HOLDLOCK)
+                   WHERE BatchID=@batch AND JobName=@job AND SourceSetHash=@dwHash AND Status=N'RUNNING')
+        THROW 51021, 'Le lot DW n''est pas RUNNING.', 1;
+    DECLARE @nqc int=(SELECT COUNT(*) FROM etl.QualityControl WHERE BatchID=@batch),
+            @nfail int=(SELECT COUNT(*) FROM etl.QualityControl WHERE BatchID=@batch AND Status=N'FAIL');
+    SET @status = CASE WHEN @action='COMPLETE' AND @nqc>0 AND @nfail=0 THEN 'SUCCESS' ELSE 'FAILED' END;
+    UPDATE etl.BatchExecution SET Status=@status, EndedAt=SYSUTCDATETIME(),
+        Message=LEFT(CONCAT('STAGING_BATCH_ID=', @stg, '; SourceSetSHA256=', @canon, '; controles=', @nqc, '; echecs=', @nfail,
+                            CASE WHEN @status='FAILED' THEN '; ECHEC: ' + ISNULL(NULLIF(@detail,''), 'voir journal Kitchen') ELSE '; DW charge' END), 1000)
+    WHERE BatchID=@batch;
+END
+ELSE THROW 51022, 'Action de lot DW inconnue.', 1;
+COMMIT TRANSACTION;
+SELECT @batch AS DwBatchID, CAST(@status AS varchar(10)) AS DwStatus, @stg AS StgBatchID,
+       CAST(CONCAT('DW_RESULT=', @status, '|', @batch, '|STG=', @stg) AS varchar(100)) AS DwResult;
+]]></sql>
+    <limit>0</limit><lookup>Lire les paramètres du lot</lookup><execute_each_row>Y</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser le résultat</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>DwResult</name></field></fields>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Publier DW_BATCH_ID et DW_STATUS</name><type>SetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><field_name>DwBatchID</field_name><variable_name>DW_BATCH_ID</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>DwStatus</field_name><variable_name>DW_STATUS</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field></fields><use_formatting>Y</use_formatting>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clôture en échec ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Signaler l'échec du lot</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>DwStatus</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>FAILED</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Signaler l'échec du lot</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Lot DW clos en FAILED</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>880</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

@@ -1,0 +1,50 @@
+table Modules
+	lineageTag: 3084bcc9-8443-5599-9904-fb666a1dca1f
+
+	column ModuleKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 6e60640e-747d-5f3d-be6e-d66975fd6c96
+		summarizeBy: none
+		sourceColumn: ModuleKey
+
+	column 'Code module'
+		dataType: string
+		lineageTag: 682e93cf-ba9a-5e75-be8e-b9530889400e
+		summarizeBy: none
+		sourceColumn: CodeModule
+
+	column Module
+		dataType: string
+		lineageTag: 3101a869-a3a4-552d-b967-7eb836116e08
+		summarizeBy: none
+		sourceColumn: ModuleAffiche
+
+	column Coefficient
+		dataType: int64
+		formatString: #,0
+		lineageTag: 423f1ad5-e4ec-5f3b-adc3-4b9ecd674026
+		summarizeBy: none
+		sourceColumn: Coefficient
+
+	column Crédits
+		dataType: int64
+		formatString: #,0
+		lineageTag: c0438490-9495-5da0-aee2-bb94dd819ff7
+		summarizeBy: none
+		sourceColumn: Credits
+
+	partition Modules = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "DimModule"]}[Data],
+				    Enrichi = Table.AddColumn(RelationsDW, "ModuleAffiche", each Text.Combine({[CodeModule], [LibelleModule]}, " · "), type text),
+				    Projection = Table.SelectColumns(Enrichi, {"ModuleKey", "CodeModule", "ModuleAffiche", "Coefficient", "Credits"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_00_Pilot_Batch_Filieres</name>
+    <description>Initialisation, contrôle du rejeu et clôture du lot du pilote.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>ACTION</name><default_value>INIT</default_value><description>INIT, SUCCESS ou FAILED</description></parameter>
+      <parameter><name>BATCH_ID</name><default_value>0</default_value><description>Identifiant du lot RUNNING</description></parameter>
+      <parameter><name>FILE_HASH</name><default_value></default_value><description>SHA-256 du classeur</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Lire les paramètres du lot</from><to>Gérer le lot SQL Server</to><enabled>Y</enabled></hop>
+    <hop><from>Gérer le lot SQL Server</from><to>Journaliser le résultat du lot</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire les paramètres du lot</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields>
+      <field><name>Action</name><variable>${ACTION}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>BatchID</name><variable>${BATCH_ID}</variable><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>FileHash</name><variable>${FILE_HASH}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>120</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Gérer le lot SQL Server</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @action varchar(8) = ?, @batch int = ?, @fileHash char(64) = ?;
+DECLARE @job nvarchar(100) = N'P3.1_TR_01_STG_Filieres';
+-- Namespace the one-source pilot so its success cannot skip the eight-source job.
+DECLARE @setHash char(64) = LOWER(CONVERT(char(64),
+    HASHBYTES('SHA2_256', 'CampusPulse/P3.1/Filieres:' + @fileHash), 2));
+DECLARE @message varchar(64);
+IF @fileHash IS NULL OR @fileHash LIKE '%[^0-9a-f]%'
+    THROW 51001, 'Invalid pilot file hash.', 1;
+
+BEGIN TRANSACTION;
+IF @action = 'INIT'
+BEGIN
+    IF EXISTS (SELECT 1 FROM etl.BatchExecution WHERE BatchType = N'SOURCES_DW'
+        AND SourceSetHash = @setHash AND Status = N'SUCCESS')
+        SET @message = 'CAMPUSPULSE_PILOT_SKIP';
+    ELSE
+    BEGIN
+        INSERT etl.BatchExecution (JobName, BatchType, SourceSetHash, Status)
+        VALUES (@job, N'SOURCES_DW', @setHash, N'RUNNING');
+        SET @batch = CONVERT(int, SCOPE_IDENTITY());
+        SET @message = CONCAT('CAMPUSPULSE_PILOT_BATCH=', @batch);
+    END
+END
+ELSE IF @action IN ('SUCCESS', 'FAILED')
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM etl.BatchExecution WITH (UPDLOCK, HOLDLOCK)
+        WHERE BatchID = @batch AND JobName = @job AND SourceSetHash = @setHash AND Status = N'RUNNING')
+        THROW 51002, 'Pilot batch is not running.', 1;
+    IF @action = 'SUCCESS'
+    BEGIN
+        IF NOT EXISTS (SELECT 1 FROM stg.Filieres WHERE BatchID = @batch
+            HAVING COUNT(*) = 4 AND COUNT(DISTINCT NULLIF(TRIM(CodeFiliere), N'')) = 4
+               AND MIN(SourceRowNumber) = 2 AND MAX(SourceRowNumber) = 5)
+            THROW 51003, 'Expected four distinct Filieres on Excel rows 2 through 5.', 1;
+        INSERT etl.SourceFileLog (BatchID, SourceName, SourceFile, FileSHA256, RowsRead)
+        VALUES (@batch, N'Filieres', N'01_Filieres.xlsx', @fileHash, 4);
+    END
+    UPDATE etl.BatchExecution SET Status = @action, EndedAt = SYSUTCDATETIME(),
+        Message = CASE WHEN @action = 'FAILED' THEN N'Pilot failed. See Run-Pilot log.' ELSE NULL END
+    WHERE BatchID = @batch;
+    SET @message = CONCAT('CAMPUSPULSE_PILOT_', @action);
+END
+ELSE
+    THROW 51004, 'Unknown pilot action.', 1;
+COMMIT TRANSACTION;
+SELECT @message AS PilotResult;
+    ]]></sql>
+    <lookup>Lire les paramètres du lot</lookup><execute_each_row>Y</execute_each_row>
+    <variables_active>N</variables_active><lazy_conversion_active>N</lazy_conversion_active><limit>0</limit>
+    <GUI><xloc>390</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser le résultat du lot</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows>
+    <fields><field><name>PilotResult</name></field></fields>
+    <GUI><xloc>670</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

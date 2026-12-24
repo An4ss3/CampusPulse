@@ -1,0 +1,123 @@
+﻿erDiagram
+    DimEtudiant   ||--o{ FactPerformanceModule : "EtudiantKey"
+    DimFiliere    ||--o{ FactPerformanceModule : "FiliereKey"
+    DimModule     ||--o{ FactPerformanceModule : "ModuleKey"
+    DimPeriode    ||--o{ FactPerformanceModule : "PeriodeKey"
+    DimEtudiant   ||--o{ FactResultatSemestre  : "EtudiantKey"
+    DimFiliere    ||--o{ FactResultatSemestre  : "FiliereKey"
+    DimPeriode    ||--o{ FactResultatSemestre  : "PeriodeKey"
+    DimEtudiant   ||--o{ FactPrediction        : "EtudiantKey"
+    DimFiliere    ||--o{ FactPrediction        : "FiliereKey"
+    DimPeriode    ||--o{ FactPrediction        : "PeriodeKey"
+    BatchExecution ||--o{ RejectLog            : "BatchID"
+    BatchExecution ||--o{ QualityControl       : "BatchID"
+    BatchExecution ||--o{ SourceFileLog        : "BatchID"
+
+    DimFiliere {
+        int FiliereKey PK
+        nvarchar CodeFiliere UK
+        nvarchar NomFiliere
+        nvarchar Departement
+    }
+    DimEtudiant {
+        int EtudiantKey PK
+        nvarchar CodeEtudiant UK
+        nvarchar LibelleEtudiant
+        nvarchar CodeFiliere "attribut"
+        nvarchar Ville
+        nvarchar TypeBac
+        date DateEntree
+    }
+    DimModule {
+        int ModuleKey PK
+        nvarchar CodeModule UK
+        nvarchar LibelleModule
+        nvarchar CodeFiliere "attribut"
+        nvarchar CodeSemestre
+        tinyint NumeroSemestre "calcule"
+        tinyint Coefficient
+        tinyint Credits
+    }
+    DimPeriode {
+        int PeriodeKey PK
+        nvarchar CodePeriode UK
+        nvarchar AnneeUniversitaire
+        nvarchar CodeSemestre
+        tinyint NumeroSemestre "calcule"
+        date DateDebut
+        date DateFin
+        nvarchar Statut
+        bit IsCloturee "calcule"
+        int PeriodeOrdre "calcule"
+    }
+    FactPerformanceModule {
+        bigint PerformanceKey PK
+        nvarchar IDInscription "grain avec ModuleKey"
+        int EtudiantKey FK
+        int FiliereKey FK
+        int ModuleKey FK
+        int PeriodeKey FK
+        decimal NoteCC
+        decimal NoteTP
+        decimal NoteExamen
+        decimal NoteFinaleModule
+        smallint NbSeances
+        smallint NbAbsences
+        decimal TauxAbsence "calcule"
+        tinyint Coefficient
+        varchar QualiteCC
+        varchar QualiteTP
+        varchar QualiteExamen
+        varchar QualiteAssiduite
+    }
+    FactResultatSemestre {
+        int ResultatKey PK
+        nvarchar IDInscription UK
+        int EtudiantKey FK
+        int FiliereKey FK
+        int PeriodeKey FK
+        bit IsHistorique
+        decimal SommeNotesPonderees
+        smallint SommeCoefficients
+        decimal MoyenneSemestre
+        nvarchar DecisionHistorique
+        bit CibleEligible
+        decimal MoyenneCC
+        decimal MoyenneTP
+        decimal TauxAbsence
+    }
+    FactPrediction {
+        bigint PredictionKey PK
+        nvarchar IDInscription "grain avec modele et execution"
+        int EtudiantKey FK
+        int FiliereKey FK
+        int PeriodeKey FK
+        nvarchar PredictionRunID
+        nvarchar ModelVersion
+        datetime2 DatePrediction
+        nvarchar ClassePredite
+        decimal ProbabiliteAdmis
+        decimal ScoreConfiance
+        decimal MoyennePredite
+    }
+    BatchExecution {
+        int BatchID PK
+        nvarchar JobName
+        char SourceSetHash
+        nvarchar Status
+    }
+    RejectLog {
+        bigint RejectID PK
+        int BatchID FK
+        nvarchar RuleCode
+    }
+    QualityControl {
+        bigint ControlID PK
+        int BatchID FK
+        nvarchar ControlCode
+    }
+    SourceFileLog {
+        int SourceFileLogID PK
+        int BatchID FK
+        char FileSHA256
+    }

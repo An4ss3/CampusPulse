@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_20_CTRL_Staging</name>
+    <description>Controles prealables du lot staging selectionne avant nettoyage.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>STG_BATCH_ID</name><default_value>0</default_value><description>BatchID du staging complet valide (P3.2) a lire</description></parameter>
+      <parameter><name>DW_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot DW RUNNING</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Avant tout nettoyage : le lot staging doit être le lot complet SUCCESS (jamais le pilote), avec 8 sources, 14 985 lignes et aucun contrôle staging en échec. Toutes les lectures aval filtrent sur STG_BATCH_ID.</note><xloc>60</xloc><yloc>130</yloc><width>760</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Calculer les contrôles préalables</from><to>Écrire etl.QualityControl</to><enabled>Y</enabled></hop>
+    <hop><from>Contrôle en échec ?</from><to>Arrêter : staging non conforme</to><enabled>Y</enabled></hop>
+    <hop><from>Écrire etl.QualityControl</from><to>Contrôle en échec ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Calculer les contrôles préalables</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+DECLARE @stg int = ${STG_BATCH_ID}, @dw int = ${DW_BATCH_ID};
+SELECT @dw AS BatchID, c.Code AS ControlCode, c.Name AS ControlName, c.Tbl AS TargetTable,
+       CAST(c.Expected AS decimal(18,4)) AS ExpectedValue, CAST(c.Actual AS decimal(18,4)) AS ActualValue,
+       CAST(CASE WHEN c.Expected = c.Actual THEN 'PASS' ELSE 'FAIL' END AS nvarchar(10)) AS Status,
+       CAST(CONCAT('STAGING_BATCH_ID=', @stg) AS nvarchar(1000)) AS Details
+FROM (VALUES
+ ('PRE01_STG_SUCCESS', 'Lot staging complet SUCCESS selectionne', 'etl.BatchExecution', 1,
+   (SELECT COUNT(*) FROM etl.BatchExecution WHERE BatchID=@stg AND JobName=N'P3.2_STAGING_COMPLET' AND Status=N'SUCCESS')),
+ ('PRE02_DW_RUNNING', 'Lot DW RUNNING', 'etl.BatchExecution', 1,
+   (SELECT COUNT(*) FROM etl.BatchExecution WHERE BatchID=@dw AND JobName=N'P3.3_DW_COMPLET' AND Status=N'RUNNING')),
+ ('PRE03_SOURCES_8', 'Huit sources journalisees pour le lot staging', 'etl.SourceFileLog', 8,
+   (SELECT COUNT(*) FROM etl.SourceFileLog WHERE BatchID=@stg)),
+ ('PRE04_STG_ROWS', 'Lignes staging du lot = 14985', 'stg.*', 14985,
+   (SELECT (SELECT COUNT(*) FROM stg.Filieres WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Etudiants WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Modules WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Periodes WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Inscriptions WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@stg)
+         + (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@stg) + (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@stg))),
+ ('PRE05_ROWSREAD', 'RowsRead de SourceFileLog = lignes staging', 'etl.SourceFileLog', 14985,
+   (SELECT SUM(RowsRead) FROM etl.SourceFileLog WHERE BatchID=@stg)),
+ ('PRE06_STG_QC_FAIL', 'Controles staging en echec', 'etl.QualityControl', 0,
+   (SELECT COUNT(*) FROM etl.QualityControl WHERE BatchID=@stg AND Status<>N'PASS')),
+ ('PRE07_PILOTE_EXCLU', 'Le lot selectionne n''est pas le pilote P3.1', 'etl.BatchExecution', 0,
+   (SELECT COUNT(*) FROM etl.BatchExecution WHERE BatchID=@stg AND JobName LIKE N'P3.1%'))
+) c(Code, Name, Tbl, Expected, Actual);
+]]></sql>
+    <limit>0</limit><lookup></lookup><execute_each_row>N</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Écrire etl.QualityControl</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>etl</schema><table>QualityControl</table><commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly><tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table><return_keys>N</return_keys><return_field/><fields><field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field><field><column_name>ControlCode</column_name><stream_name>ControlCode</stream_name></field><field><column_name>ControlName</column_name><stream_name>ControlName</stream_name></field><field><column_name>TargetTable</column_name><stream_name>TargetTable</stream_name></field><field><column_name>ExpectedValue</column_name><stream_name>ExpectedValue</stream_name></field><field><column_name>ActualValue</column_name><stream_name>ActualValue</stream_name></field><field><column_name>Status</column_name><stream_name>Status</stream_name></field><field><column_name>Details</column_name><stream_name>Details</stream_name></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Contrôle en échec ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Arrêter : staging non conforme</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>Status</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>FAIL</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Arrêter : staging non conforme</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Contrôle préalable du staging en échec</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

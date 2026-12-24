@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_02_STG_Etudiants</name>
+    <description>Charge les données brutes Excel dans stg.Etudiants pour le lot fourni.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>SOURCE_XLSX</name><default_value>${Internal.Transformation.Filename.Directory}/../../00_sources/02_Etudiants.xlsx</default_value><description>Classeur XLSX source</description></parameter>
+      <parameter><name>BATCH_ID</name><default_value>0</default_value><description>Identifiant du lot RUNNING</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad>
+      <note>Feuille Etudiants · 240 lignes attendues. Lecture textuelle brute : blancs, ABS et doublons conservés. LoadedAt fourni par SQL Server.</note>
+      <xloc>120</xloc><yloc>45</yloc><width>650</width><heigth>55</heigth><fontname>Arial</fontname><fontsize>10</fontsize>
+      <fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>248</backgroundcolorgreen><backgroundcolorblue>210</backgroundcolorblue>
+      <bordercolorred>130</bordercolorred><bordercolorgreen>130</bordercolorgreen><bordercolorblue>130</bordercolorblue>
+    </notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire le classeur Etudiants</from><to>Ajouter le BatchID</to><enabled>Y</enabled></hop>
+    <hop><from>Ajouter le BatchID</from><to>Insérer dans stg.Etudiants</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire le classeur Etudiants</name><type>ExcelInput</type><distribute>Y</distribute><copies>1</copies>
+    <header>Y</header><noempty>Y</noempty><stoponempty>N</stoponempty>
+    <sheetrownumfield>SourceRowNumber</sheetrownumfield><shortFileFieldName>SourceFile</shortFileFieldName>
+    <spreadsheet_type>POI</spreadsheet_type><error_ignored>N</error_ignored><limit>0</limit>
+    <file><name>${SOURCE_XLSX}</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders></file>
+    <fields>
+      <field><name>CodeEtudiant</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>LibelleEtudiant</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>CodeFiliere</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>Ville</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>TypeBac</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>DateEntree</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <sheets><sheet><name>Etudiants</name><startrow>0</startrow><startcol>0</startcol></sheet></sheets>
+    <GUI><xloc>120</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ajouter le BatchID</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields>
+      <field><name>BatchID</name><variable>${BATCH_ID}</variable><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>390</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Insérer dans stg.Etudiants</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>stg</schema><table>Etudiants</table>
+    <commit>100</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields>
+    <fields>
+      <field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field>
+      <field><column_name>SourceRowNumber</column_name><stream_name>SourceRowNumber</stream_name></field>
+      <field><column_name>SourceFile</column_name><stream_name>SourceFile</stream_name></field>
+      <field><column_name>CodeEtudiant</column_name><stream_name>CodeEtudiant</stream_name></field>
+      <field><column_name>LibelleEtudiant</column_name><stream_name>LibelleEtudiant</stream_name></field>
+      <field><column_name>CodeFiliere</column_name><stream_name>CodeFiliere</stream_name></field>
+      <field><column_name>Ville</column_name><stream_name>Ville</stream_name></field>
+      <field><column_name>TypeBac</column_name><stream_name>TypeBac</stream_name></field>
+      <field><column_name>DateEntree</column_name><stream_name>DateEntree</stream_name></field>
+    </fields>
+    <GUI><xloc>670</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job>
+  <name>JB_00_CampusPulse_ETL</name>
+  <description>Job maitre CampusPulse: staging, controles, nettoyage, dimensions, faits, validation, cloture.</description>
+  <extended_description/>
+  <job_version>1.0</job_version>
+  <directory>/</directory>
+  <parameters>
+    <parameter><name>SRC_DIR</name><default_value>${Internal.Job.Filename.Directory}/../../00_sources</default_value><description>Dossier des 8 sources Excel</description></parameter>
+    <parameter><name>WORK_DIR</name><default_value>${Internal.Job.Filename.Directory}/../work</default_value><description>Fichiers intermediaires du nettoyage</description></parameter>
+    <parameter><name>SIMULATE_FAILURE</name><default_value>N</default_value><description>Y = incident simule apres les faits (test de reprise)</description></parameter>
+  </parameters>
+  <entries>
+    <entry>
+      <name>START</name><description/><type>SPECIAL</type><attributes/><start>Y</start><dummy>N</dummy><repeat>N</repeat><schedulerType>0</schedulerType><intervalSeconds>0</intervalSeconds><intervalMinutes>60</intervalMinutes><hour>12</hour><minutes>0</minutes><weekDay>1</weekDay><DayOfMonth>1</DayOfMonth>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>80</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Initialisation</name><description/><type>WRITE_TO_LOG</type><attributes/>
+      <logmessage>Demarrage du job maitre. Sources=${SRC_DIR} Travail=${WORK_DIR}</logmessage><loglevel>Basic</loglevel><logsubject>CampusPulse ETL</logsubject>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>270</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Préparer le dossier de travail</name><description/><type>CREATE_FOLDER</type><attributes/>
+      <foldername>${WORK_DIR}</foldername><fail_of_folder_exists>N</fail_of_folder_exists>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>460</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Staging des 8 sources</name><description/><type>JOB</type><attributes/>
+      <specification_method>filename</specification_method><job_object_id/><filename>${Internal.Entry.Current.Directory}/JB_10_STAGING.kjb</filename><jobname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><slave_server_name/><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><expand_remote_job>N</expand_remote_job><create_parent_folder>N</create_parent_folder><pass_export>N</pass_export><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>SRC_DIR</name><stream_name/><value>${SRC_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>650</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Ouvrir le lot DW</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_10_DW_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>INIT</value></parameter><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>0</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>840</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>DW déjà chargé ?</name><description/><type>SIMPLE_EVAL</type><attributes/>
+      <valuetype>variable</valuetype><fieldname/><variablename>${DW_STATUS}</variablename><fieldtype>string</fieldtype><mask/><comparevalue>SKIPPED</comparevalue><minvalue/><maxvalue/><successcondition>equal</successcondition><successnumbercondition>equal</successnumbercondition><successbooleancondition>false</successbooleancondition><successwhenvarset>N</successwhenvarset>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Vérifier le DW existant (rejeu)</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_90_CTRL_Reconciliation.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>CTRL_MODE</name><stream_name/><value>VERIFY</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>140</yloc>
+    </entry>
+    <entry>
+      <name>Rejeu ignoré</name><description/><type>WRITE_TO_LOG</type><attributes/>
+      <logmessage>Lot DW ${DW_BATCH_ID} deja SUCCESS pour ces sources: aucun chargement.</logmessage><loglevel>Basic</loglevel><logsubject>CampusPulse ETL</logsubject>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>140</yloc>
+    </entry>
+    <entry>
+      <name>Fin : rejeu sans chargement</name><description/><type>SUCCESS</type><attributes/>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>140</yloc>
+    </entry>
+    <entry>
+      <name>Clore le lot DW en échec</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_10_DW_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>FAILED</value></parameter><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>DETAIL</name><stream_name/><value>echec d'une etape du job maitre (voir journal Kitchen)</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>980</yloc>
+    </entry>
+    <entry>
+      <name>Arrêt : chargement DW en échec</name><description/><type>ABORT</type><attributes/>
+      <message>Chargement DW en echec: lot FAILED, relancer le job (nouveau lot, upserts)</message>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>980</yloc>
+    </entry>
+    <entry>
+      <name>Contrôles préalables</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_20_CTRL_Staging.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Filières</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_21_QUAL_Filieres.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Périodes</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_22_QUAL_Periodes.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Étudiants</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_23_QUAL_Etudiants.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Modules</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_24_QUAL_Modules.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1790</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Inscriptions</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_25_QUAL_Inscriptions.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>500</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Notes CC/TP</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_26_QUAL_Notes_CC_TP.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>500</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Assiduité</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_27_QUAL_Assiduite.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>500</yloc>
+    </entry>
+    <entry>
+      <name>Nettoyer Examens</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_28_QUAL_Examens_Finaux.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>500</yloc>
+    </entry>
+    <entry>
+      <name>Dimension Filière</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_31_DIM_Filiere.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Dimension Période</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_32_DIM_Periode.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Dimension Étudiant</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_33_DIM_Etudiant.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Dimension Module</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_34_DIM_Module.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Fait Performance Module</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_40_FAIT_Performance_Module.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Fait Résultat Semestre</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_41_FAIT_Resultat_Semestre.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>WORK_DIR</name><stream_name/><value>${WORK_DIR}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Incident simulé ?</name><description/><type>SIMPLE_EVAL</type><attributes/>
+      <valuetype>variable</valuetype><fieldname/><variablename>${SIMULATE_FAILURE}</variablename><fieldtype>string</fieldtype><mask/><comparevalue>Y</comparevalue><minvalue/><maxvalue/><successcondition>equal</successcondition><successnumbercondition>equal</successnumbercondition><successbooleancondition>false</successbooleancondition><successwhenvarset>N</successwhenvarset>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Clore le lot DW (incident simulé)</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_10_DW_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>FAILED</value></parameter><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>DETAIL</name><stream_name/><value>incident simule (SIMULATE_FAILURE=Y) apres chargement des faits</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>860</yloc>
+    </entry>
+    <entry>
+      <name>Contrôles de réconciliation</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_90_CTRL_Reconciliation.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter><parameter><name>CTRL_MODE</name><stream_name/><value>LOAD</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Clore le lot DW</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/../transformations/TR_10_DW_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>COMPLETE</value></parameter><parameter><name>STG_BATCH_ID</name><stream_name/><value>${STG_BATCH_ID}</value></parameter><parameter><name>DW_BATCH_ID</name><stream_name/><value>${DW_BATCH_ID}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1790</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Journal de clôture</name><description/><type>WRITE_TO_LOG</type><attributes/>
+      <logmessage>Lot DW ${DW_BATCH_ID} (staging ${STG_BATCH_ID}) clos: ${DW_STATUS}</logmessage><loglevel>Basic</loglevel><logsubject>CampusPulse ETL</logsubject>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1980</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Fin : DW chargé</name><description/><type>SUCCESS</type><attributes/>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>2170</xloc><yloc>740</yloc>
+    </entry>
+    <entry>
+      <name>Arrêt : initialisation</name><description/><type>ABORT</type><attributes/>
+      <message>Echec du staging ou de l'ouverture du lot DW</message>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>840</xloc><yloc>500</yloc>
+    </entry>
+  </entries>
+  <hops>
+    <hop><from>START</from><to>Initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Initialisation</from><to>Préparer le dossier de travail</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Préparer le dossier de travail</from><to>Staging des 8 sources</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Staging des 8 sources</from><to>Ouvrir le lot DW</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Ouvrir le lot DW</from><to>DW déjà chargé ?</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>DW déjà chargé ?</from><to>Vérifier le DW existant (rejeu)</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Vérifier le DW existant (rejeu)</from><to>Rejeu ignoré</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Rejeu ignoré</from><to>Fin : rejeu sans chargement</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot DW en échec</from><to>Arrêt : chargement DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>DW déjà chargé ?</from><to>Contrôles préalables</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôles préalables</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôles préalables</from><to>Nettoyer Filières</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Filières</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Filières</from><to>Nettoyer Périodes</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Périodes</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Périodes</from><to>Nettoyer Étudiants</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Étudiants</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Étudiants</from><to>Nettoyer Modules</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Modules</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Modules</from><to>Nettoyer Inscriptions</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Inscriptions</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Inscriptions</from><to>Nettoyer Notes CC/TP</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Notes CC/TP</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Notes CC/TP</from><to>Nettoyer Assiduité</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Assiduité</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Assiduité</from><to>Nettoyer Examens</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Examens</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Nettoyer Examens</from><to>Dimension Filière</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Filière</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Filière</from><to>Dimension Période</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Période</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Période</from><to>Dimension Étudiant</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Étudiant</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Étudiant</from><to>Dimension Module</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Module</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Dimension Module</from><to>Fait Performance Module</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Fait Performance Module</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Fait Performance Module</from><to>Fait Résultat Semestre</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Fait Résultat Semestre</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Fait Résultat Semestre</from><to>Incident simulé ?</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Incident simulé ?</from><to>Clore le lot DW (incident simulé)</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot DW (incident simulé)</from><to>Arrêt : chargement DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Incident simulé ?</from><to>Contrôles de réconciliation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôles de réconciliation</from><to>Clore le lot DW</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôles de réconciliation</from><to>Clore le lot DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot DW</from><to>Journal de clôture</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Journal de clôture</from><to>Fin : DW chargé</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Préparer le dossier de travail</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Staging des 8 sources</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Ouvrir le lot DW</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot DW</from><to>Arrêt : chargement DW en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+  </hops>
+  <notepads>
+    <notepad><note>Ordre : initialisation -&gt; staging (rejouable seul) -&gt; lot DW -&gt; contrôles préalables -&gt; nettoyage des 8 sources -&gt; dimensions -&gt; faits -&gt; réconciliation -&gt; clôture. Le rejeu du staging (lot P3.2) et celui du DW (lot P3.3) sont indépendants.</note><xloc>60</xloc><yloc>113.0</yloc><width>900</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>248</backgroundcolorgreen><backgroundcolorblue>210</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+    <notepad><note>Gestion des erreurs : toute étape en échec met le lot DW en FAILED puis arrête le job. La relance ouvre un nouveau lot ; dimensions et faits sont chargés par Insert/Update sur les clés UNIQUE : aucun doublon.</note><xloc>60</xloc><yloc>917.0</yloc><width>760</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>228</backgroundcolorgreen><backgroundcolorblue>225</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+</job>

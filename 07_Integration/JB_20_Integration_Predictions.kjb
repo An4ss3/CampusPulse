@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job>
+  <name>JB_20_Integration_Predictions</name>
+  <description>Reintegration native des predictions S5 dans dw.FactPrediction.</description>
+  <extended_description/>
+  <job_version>1.0</job_version>
+  <directory>/</directory>
+  <parameters>
+    <parameter><name>CSV_FILE</name><default_value>${Internal.Job.Filename.Directory}/../06_DataMining/predictions/sql/predictions_s5.csv</default_value><description>Export definitif</description></parameter>
+  </parameters>
+  <entries>
+    <entry>
+      <name>START</name><description/><type>SPECIAL</type><attributes/><start>Y</start><dummy>N</dummy><repeat>N</repeat><schedulerType>0</schedulerType><intervalSeconds>0</intervalSeconds><intervalMinutes>60</intervalMinutes><hour>12</hour><minutes>0</minutes><weekDay>1</weekDay><DayOfMonth>1</DayOfMonth>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>80</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Empreinte de l'export</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_31_Pred_Empreinte_Export.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>CSV_FILE</name><stream_name/><value>${CSV_FILE}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>270</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Ouvrir le lot PREDICTIONS</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_32_Pred_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>INIT</value></parameter><parameter><name>PRED_BATCH_ID</name><stream_name/><value>0</value></parameter><parameter><name>PRED_CSV_SHA256</name><stream_name/><value>${PRED_CSV_SHA256}</value></parameter><parameter><name>PRED_CSV_NAME</name><stream_name/><value>${PRED_CSV_NAME}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>460</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Export déjà chargé ?</name><description/><type>SIMPLE_EVAL</type><attributes/>
+      <valuetype>variable</valuetype><fieldname/><variablename>${PRED_STATUS}</variablename><fieldtype>string</fieldtype><mask/><comparevalue>SKIPPED</comparevalue><minvalue/><maxvalue/><successcondition>equal</successcondition><successnumbercondition>equal</successnumbercondition><successbooleancondition>false</successbooleancondition><successwhenvarset>N</successwhenvarset>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>650</xloc><yloc>260</yloc>
+    </entry>
+    <entry>
+      <name>Vérifier les prédictions (rejeu)</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_33_Pred_Controles.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>PRED_BATCH_ID</name><stream_name/><value>${PRED_BATCH_ID}</value></parameter><parameter><name>CTRL_MODE</name><stream_name/><value>VERIFY</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>840</xloc><yloc>140</yloc>
+    </entry>
+    <entry>
+      <name>Fin : rejeu sans chargement</name><description/><type>SUCCESS</type><attributes/>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>140</yloc>
+    </entry>
+    <entry>
+      <name>Charger dw.FactPrediction</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_30_Load_Predictions.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>CSV_FILE</name><stream_name/><value>${CSV_FILE}</value></parameter><parameter><name>PRED_BATCH_ID</name><stream_name/><value>${PRED_BATCH_ID}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>840</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Contrôler la réintégration</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_33_Pred_Controles.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>PRED_BATCH_ID</name><stream_name/><value>${PRED_BATCH_ID}</value></parameter><parameter><name>CTRL_MODE</name><stream_name/><value>LOAD</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Clore le lot PREDICTIONS</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_32_Pred_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>COMPLETE</value></parameter><parameter><name>PRED_BATCH_ID</name><stream_name/><value>${PRED_BATCH_ID}</value></parameter><parameter><name>PRED_CSV_SHA256</name><stream_name/><value>${PRED_CSV_SHA256}</value></parameter><parameter><name>PRED_CSV_NAME</name><stream_name/><value>${PRED_CSV_NAME}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1220</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Journal de clôture</name><description/><type>WRITE_TO_LOG</type><attributes/>
+      <logmessage>Lot PREDICTIONS ${PRED_BATCH_ID} : ${PRED_STATUS}</logmessage><loglevel>Basic</loglevel><logsubject>CampusPulse Predictions</logsubject>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Fin : prédictions chargées</name><description/><type>SUCCESS</type><attributes/>
+
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1600</xloc><yloc>380</yloc>
+    </entry>
+    <entry>
+      <name>Mettre le lot en échec</name><description/><type>TRANS</type><attributes/>
+      <specification_method>filename</specification_method><trans_object_id/><filename>${Internal.Entry.Current.Directory}/TR_32_Pred_Lot.ktr</filename><transname/><arg_from_previous>N</arg_from_previous><params_from_previous>N</params_from_previous><exec_per_row>N</exec_per_row><clear_rows>N</clear_rows><clear_files>N</clear_files><set_logfile>N</set_logfile><logfile/><logext/><add_date>N</add_date><add_time>N</add_time><loglevel>Basic</loglevel><cluster>N</cluster><slave_server_name/><set_append_logfile>N</set_append_logfile><wait_until_finished>Y</wait_until_finished><follow_abort_remote>N</follow_abort_remote><create_parent_folder>N</create_parent_folder><logging_remote_work>N</logging_remote_work><run_configuration>Pentaho local</run_configuration>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>ACTION</name><stream_name/><value>FAILED</value></parameter><parameter><name>PRED_BATCH_ID</name><stream_name/><value>${PRED_BATCH_ID}</value></parameter><parameter><name>DETAIL</name><stream_name/><value>echec du chargement ou des controles</value></parameter><parameter><name>PRED_CSV_SHA256</name><stream_name/><value>${PRED_CSV_SHA256}</value></parameter><parameter><name>PRED_CSV_NAME</name><stream_name/><value>${PRED_CSV_NAME}</value></parameter></parameters>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1030</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Arrêt : réintégration en échec</name><description/><type>ABORT</type><attributes/>
+      <message>Reintegration des predictions en echec</message>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>1410</xloc><yloc>620</yloc>
+    </entry>
+    <entry>
+      <name>Arrêt : initialisation</name><description/><type>ABORT</type><attributes/>
+      <message>Export introuvable, aucun lot DW SUCCESS ou rejeu incoherent</message>
+      <parallel>N</parallel><draw>Y</draw><nr>0</nr><xloc>650</xloc><yloc>500</yloc>
+    </entry>
+  </entries>
+  <hops>
+    <hop><from>START</from><to>Empreinte de l'export</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Empreinte de l'export</from><to>Ouvrir le lot PREDICTIONS</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Ouvrir le lot PREDICTIONS</from><to>Export déjà chargé ?</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Export déjà chargé ?</from><to>Vérifier les prédictions (rejeu)</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Vérifier les prédictions (rejeu)</from><to>Fin : rejeu sans chargement</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Export déjà chargé ?</from><to>Charger dw.FactPrediction</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Charger dw.FactPrediction</from><to>Contrôler la réintégration</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôler la réintégration</from><to>Clore le lot PREDICTIONS</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot PREDICTIONS</from><to>Journal de clôture</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Journal de clôture</from><to>Fin : prédictions chargées</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Charger dw.FactPrediction</from><to>Mettre le lot en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Contrôler la réintégration</from><to>Mettre le lot en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Clore le lot PREDICTIONS</from><to>Arrêt : réintégration en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Mettre le lot en échec</from><to>Arrêt : réintégration en échec</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Empreinte de l'export</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Ouvrir le lot PREDICTIONS</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Vérifier les prédictions (rejeu)</from><to>Arrêt : initialisation</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+  </hops>
+  <notepads>
+    <notepad><note>Rejeu : un export déjà chargé avec succès (même SHA-256) n'est pas rechargé ; ses contrôles sont rejoués en lecture seule. Un nouvel export crée un nouveau lot et une nouvelle version (RunID). Prédictions courantes : vw_Predictions_Courantes (DatePrediction puis PredictionKey les plus récents, ordre déterministe).</note><xloc>60</xloc><yloc>113.0</yloc><width>900</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>248</backgroundcolorgreen><backgroundcolorblue>210</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+</job>

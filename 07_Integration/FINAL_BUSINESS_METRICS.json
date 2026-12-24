@@ -1,0 +1,1134 @@
+{
+  "genere_le": "2026-12-23T22:35:47",
+  "avertissement": "Donnees fictives. Les indicateurs 'observes' portent sur S1-S4 (periodes cloturees). Les 'previsions' S5 sont des sorties de modeles, pas des resultats ; elles ne sont jamais melangees aux observations.",
+  "lots": {
+    "staging": 4,
+    "dw": 9,
+    "predictions": 10,
+    "prediction_run_id": "20261223T193019Z-f398d9d1f314",
+    "model_version": "1.0.0"
+  },
+  "volumetrie_sources": {
+    "lignes_par_source": {
+      "Filieres": 4,
+      "Etudiants": 240,
+      "Modules": 80,
+      "Periodes": 5,
+      "Inscriptions": 1206,
+      "Notes_CC_TP": 4805,
+      "Assiduite": 4803,
+      "Examens_Finaux": 3842
+    },
+    "total": 14985
+  },
+  "dimensions_et_faits": {
+    "dw.DimFiliere": 4,
+    "dw.DimEtudiant": 240,
+    "dw.DimModule": 80,
+    "dw.DimPeriode": 5,
+    "dw.FactPerformanceModule": 4800,
+    "dw.FactResultatSemestre": 1200,
+    "dw.FactPrediction": 240
+  },
+  "anomalies_et_rejets": {
+    "total_rejectlog_lot_dw": 103,
+    "par_regle": [
+      {
+        "SourceName": "Assiduite",
+        "RuleCode": "ABSENCES_MANQUANTES",
+        "Action": "CONSERVER_AVEC_INDICATEUR",
+        "n": 3
+      },
+      {
+        "SourceName": "Assiduite",
+        "RuleCode": "ABSENCES_NEGATIVES",
+        "Action": "METTRE_A_NULL",
+        "n": 2
+      },
+      {
+        "SourceName": "Assiduite",
+        "RuleCode": "ABSENCES_SUP_SEANCES",
+        "Action": "METTRE_A_NULL",
+        "n": 4
+      },
+      {
+        "SourceName": "Assiduite",
+        "RuleCode": "DUP_EXACT",
+        "Action": "REJETER_LIGNE",
+        "n": 3
+      },
+      {
+        "SourceName": "DW",
+        "RuleCode": "CIBLE_NON_CALCULABLE",
+        "Action": "EXCLURE_APPRENTISSAGE",
+        "n": 25
+      },
+      {
+        "SourceName": "Examens_Finaux",
+        "RuleCode": "DUP_EXACT",
+        "Action": "REJETER_LIGNE",
+        "n": 2
+      },
+      {
+        "SourceName": "Examens_Finaux",
+        "RuleCode": "NOTE_ABS",
+        "Action": "METTRE_A_NULL",
+        "n": 3
+      },
+      {
+        "SourceName": "Examens_Finaux",
+        "RuleCode": "NOTE_HORS_BAREME",
+        "Action": "METTRE_A_NULL",
+        "n": 2
+      },
+      {
+        "SourceName": "Examens_Finaux",
+        "RuleCode": "NOTE_MANQUANTE",
+        "Action": "CONSERVER_AVEC_INDICATEUR",
+        "n": 2
+      },
+      {
+        "SourceName": "Inscriptions",
+        "RuleCode": "DATE_AVANT_ENTREE",
+        "Action": "CONSERVER_AVEC_INDICATEUR",
+        "n": 26
+      },
+      {
+        "SourceName": "Inscriptions",
+        "RuleCode": "DUP_EXACT",
+        "Action": "REJETER_LIGNE",
+        "n": 4
+      },
+      {
+        "SourceName": "Inscriptions",
+        "RuleCode": "REF_ETUDIANT_INCONNU",
+        "Action": "REJETER_LIGNE",
+        "n": 2
+      },
+      {
+        "SourceName": "Notes_CC_TP",
+        "RuleCode": "DUP_EXACT",
+        "Action": "REJETER_LIGNE",
+        "n": 4
+      },
+      {
+        "SourceName": "Notes_CC_TP",
+        "RuleCode": "NOTE_ABS",
+        "Action": "METTRE_A_NULL",
+        "n": 6
+      },
+      {
+        "SourceName": "Notes_CC_TP",
+        "RuleCode": "NOTE_HORS_BAREME",
+        "Action": "METTRE_A_NULL",
+        "n": 5
+      },
+      {
+        "SourceName": "Notes_CC_TP",
+        "RuleCode": "NOTE_MANQUANTE",
+        "Action": "CONSERVER_AVEC_INDICATEUR",
+        "n": 9
+      },
+      {
+        "SourceName": "Notes_CC_TP",
+        "RuleCode": "REF_INSCRIPTION_REJETEE",
+        "Action": "REJETER_LIGNE_CASCADE",
+        "n": 1
+      }
+    ],
+    "lignes_rejetees": 16,
+    "inscriptions_retenues": 1200
+  },
+  "observations_historiques": {
+    "denominateurs": "TauxReussite = Admis / ResultatsCalculables (CibleEligible=1). Les inscriptions non calculables sont exclues du denominateur et comptees a part.",
+    "global": {
+      "InscriptionsHistoriques": 960,
+      "ResultatsCalculables": 935,
+      "Admis": 358,
+      "NonAdmis": 577,
+      "NonCalculables": 25,
+      "MoyenneSemestre": 11.2134524,
+      "MoyenneMin": 3.421,
+      "MoyenneMax": 18.933,
+      "EcartType": 2.936147720108019,
+      "TauxReussite_sur_calculables": 0.382888,
+      "Part_non_calculables_sur_historiques": 0.026042
+    },
+    "par_annee": {
+      "axe": "AnneeUniversitaire",
+      "lignes": [
+        {
+          "Groupe": "2024-2025",
+          "InscriptionsHistoriques": 480,
+          "ResultatsCalculables": 465,
+          "Admis": 164,
+          "NonAdmis": 301,
+          "NonCalculables": 15,
+          "MoyenneSemestre": 11.0055,
+          "TauxReussite": 0.352688
+        },
+        {
+          "Groupe": "2025-2026",
+          "InscriptionsHistoriques": 480,
+          "ResultatsCalculables": 470,
+          "Admis": 194,
+          "NonAdmis": 276,
+          "NonCalculables": 10,
+          "MoyenneSemestre": 11.4192,
+          "TauxReussite": 0.412766
+        }
+      ]
+    },
+    "par_semestre": {
+      "axe": "CodeSemestre",
+      "lignes": [
+        {
+          "Groupe": "S1",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 229,
+          "Admis": 77,
+          "NonAdmis": 152,
+          "NonCalculables": 11,
+          "MoyenneSemestre": 10.8802,
+          "TauxReussite": 0.336245
+        },
+        {
+          "Groupe": "S2",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 236,
+          "Admis": 87,
+          "NonAdmis": 149,
+          "NonCalculables": 4,
+          "MoyenneSemestre": 11.1271,
+          "TauxReussite": 0.368644
+        },
+        {
+          "Groupe": "S3",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 234,
+          "Admis": 100,
+          "NonAdmis": 134,
+          "NonCalculables": 6,
+          "MoyenneSemestre": 11.3818,
+          "TauxReussite": 0.42735
+        },
+        {
+          "Groupe": "S4",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 236,
+          "Admis": 94,
+          "NonAdmis": 142,
+          "NonCalculables": 4,
+          "MoyenneSemestre": 11.4563,
+          "TauxReussite": 0.398305
+        }
+      ]
+    },
+    "par_filiere": {
+      "axe": "CodeFiliere",
+      "lignes": [
+        {
+          "Groupe": "ENER",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 232,
+          "Admis": 108,
+          "NonAdmis": 124,
+          "NonCalculables": 8,
+          "MoyenneSemestre": 11.7458,
+          "TauxReussite": 0.465517
+        },
+        {
+          "Groupe": "INDUS",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 237,
+          "Admis": 69,
+          "NonAdmis": 168,
+          "NonCalculables": 3,
+          "MoyenneSemestre": 10.7325,
+          "TauxReussite": 0.291139
+        },
+        {
+          "Groupe": "INFO",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 234,
+          "Admis": 90,
+          "NonAdmis": 144,
+          "NonCalculables": 6,
+          "MoyenneSemestre": 11.0645,
+          "TauxReussite": 0.384615
+        },
+        {
+          "Groupe": "LOG",
+          "InscriptionsHistoriques": 240,
+          "ResultatsCalculables": 232,
+          "Admis": 91,
+          "NonAdmis": 141,
+          "NonCalculables": 8,
+          "MoyenneSemestre": 11.3227,
+          "TauxReussite": 0.392241
+        }
+      ]
+    },
+    "par_filiere_et_semestre": {
+      "axe": "CodeFiliere|CodeSemestre",
+      "lignes": [
+        {
+          "Groupe": "ENER|S1",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 55,
+          "Admis": 22,
+          "NonAdmis": 33,
+          "NonCalculables": 5,
+          "MoyenneSemestre": 11.4986,
+          "TauxReussite": 0.4
+        },
+        {
+          "Groupe": "ENER|S2",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 60,
+          "Admis": 27,
+          "NonAdmis": 33,
+          "NonCalculables": 0,
+          "MoyenneSemestre": 11.5858,
+          "TauxReussite": 0.45
+        },
+        {
+          "Groupe": "ENER|S3",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 57,
+          "Admis": 30,
+          "NonAdmis": 27,
+          "NonCalculables": 3,
+          "MoyenneSemestre": 11.9934,
+          "TauxReussite": 0.526316
+        },
+        {
+          "Groupe": "ENER|S4",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 60,
+          "Admis": 29,
+          "NonAdmis": 31,
+          "NonCalculables": 0,
+          "MoyenneSemestre": 11.8971,
+          "TauxReussite": 0.483333
+        },
+        {
+          "Groupe": "INDUS|S1",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 58,
+          "Admis": 12,
+          "NonAdmis": 46,
+          "NonCalculables": 2,
+          "MoyenneSemestre": 10.3775,
+          "TauxReussite": 0.206897
+        },
+        {
+          "Groupe": "INDUS|S2",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 60,
+          "Admis": 18,
+          "NonAdmis": 42,
+          "NonCalculables": 0,
+          "MoyenneSemestre": 10.7222,
+          "TauxReussite": 0.3
+        },
+        {
+          "Groupe": "INDUS|S3",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 60,
+          "Admis": 21,
+          "NonAdmis": 39,
+          "NonCalculables": 0,
+          "MoyenneSemestre": 10.9338,
+          "TauxReussite": 0.35
+        },
+        {
+          "Groupe": "INDUS|S4",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 59,
+          "Admis": 18,
+          "NonAdmis": 41,
+          "NonCalculables": 1,
+          "MoyenneSemestre": 10.8871,
+          "TauxReussite": 0.305085
+        },
+        {
+          "Groupe": "INFO|S1",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 59,
+          "Admis": 22,
+          "NonAdmis": 37,
+          "NonCalculables": 1,
+          "MoyenneSemestre": 10.6792,
+          "TauxReussite": 0.372881
+        },
+        {
+          "Groupe": "INFO|S2",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 58,
+          "Admis": 24,
+          "NonAdmis": 34,
+          "NonCalculables": 2,
+          "MoyenneSemestre": 10.9952,
+          "TauxReussite": 0.413793
+        },
+        {
+          "Groupe": "INFO|S3",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 58,
+          "Admis": 23,
+          "NonAdmis": 35,
+          "NonCalculables": 2,
+          "MoyenneSemestre": 11.066,
+          "TauxReussite": 0.396552
+        },
+        {
+          "Groupe": "INFO|S4",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 59,
+          "Admis": 21,
+          "NonAdmis": 38,
+          "NonCalculables": 1,
+          "MoyenneSemestre": 11.5163,
+          "TauxReussite": 0.355932
+        },
+        {
+          "Groupe": "LOG|S1",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 57,
+          "Admis": 21,
+          "NonAdmis": 36,
+          "NonCalculables": 3,
+          "MoyenneSemestre": 11.0031,
+          "TauxReussite": 0.368421
+        },
+        {
+          "Groupe": "LOG|S2",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 58,
+          "Admis": 18,
+          "NonAdmis": 40,
+          "NonCalculables": 2,
+          "MoyenneSemestre": 11.2032,
+          "TauxReussite": 0.310345
+        },
+        {
+          "Groupe": "LOG|S3",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 59,
+          "Admis": 26,
+          "NonAdmis": 33,
+          "NonCalculables": 1,
+          "MoyenneSemestre": 11.5568,
+          "TauxReussite": 0.440678
+        },
+        {
+          "Groupe": "LOG|S4",
+          "InscriptionsHistoriques": 60,
+          "ResultatsCalculables": 58,
+          "Admis": 26,
+          "NonAdmis": 32,
+          "NonCalculables": 2,
+          "MoyenneSemestre": 11.5183,
+          "TauxReussite": 0.448276
+        }
+      ]
+    },
+    "notes_modules_historiques": {
+      "NotesFinales": 3815,
+      "MoyenneNoteFinale": 11.2399,
+      "MoyenneCC": 11.2208,
+      "MoyenneTP": 11.8956,
+      "MoyenneExamen": 10.9936
+    }
+  },
+  "absences": {
+    "denominateur": "TauxAbsenteisme = SUM(NbAbsences) / SUM(NbSeances) sur les lignes ou les deux sont valides",
+    "par_perimetre": [
+      {
+        "Perimetre": "Historique S1-S4",
+        "Absences": 7082,
+        "Seances": 57556,
+        "LignesValides": 3832,
+        "TauxAbsenteisme": 0.123045
+      },
+      {
+        "Perimetre": "S5 en cours",
+        "Absences": 1605,
+        "Seances": 14424,
+        "LignesValides": 959,
+        "TauxAbsenteisme": 0.111273
+      }
+    ],
+    "par_filiere": [
+      {
+        "CodeFiliere": "ENER",
+        "Perimetre": "Historique",
+        "Absences": 1657,
+        "Seances": 14450,
+        "TauxAbsenteisme": 0.114671
+      },
+      {
+        "CodeFiliere": "ENER",
+        "Perimetre": "S5",
+        "Absences": 352,
+        "Seances": 3586,
+        "TauxAbsenteisme": 0.09816
+      },
+      {
+        "CodeFiliere": "INDUS",
+        "Perimetre": "Historique",
+        "Absences": 1899,
+        "Seances": 14412,
+        "TauxAbsenteisme": 0.131765
+      },
+      {
+        "CodeFiliere": "INDUS",
+        "Perimetre": "S5",
+        "Absences": 460,
+        "Seances": 3630,
+        "TauxAbsenteisme": 0.126722
+      },
+      {
+        "CodeFiliere": "INFO",
+        "Perimetre": "Historique",
+        "Absences": 1830,
+        "Seances": 14282,
+        "TauxAbsenteisme": 0.128133
+      },
+      {
+        "CodeFiliere": "INFO",
+        "Perimetre": "S5",
+        "Absences": 424,
+        "Seances": 3632,
+        "TauxAbsenteisme": 0.11674
+      },
+      {
+        "CodeFiliere": "LOG",
+        "Perimetre": "Historique",
+        "Absences": 1696,
+        "Seances": 14412,
+        "TauxAbsenteisme": 0.11768
+      },
+      {
+        "CodeFiliere": "LOG",
+        "Perimetre": "S5",
+        "Absences": 369,
+        "Seances": 3576,
+        "TauxAbsenteisme": 0.103188
+      }
+    ],
+    "par_periode": [
+      {
+        "CodePeriode": "P2425S1",
+        "Absences": 1839,
+        "Seances": 14326,
+        "TauxAbsenteisme": 0.128368
+      },
+      {
+        "CodePeriode": "P2425S2",
+        "Absences": 1803,
+        "Seances": 14394,
+        "TauxAbsenteisme": 0.125261
+      },
+      {
+        "CodePeriode": "P2526S3",
+        "Absences": 1686,
+        "Seances": 14480,
+        "TauxAbsenteisme": 0.116436
+      },
+      {
+        "CodePeriode": "P2526S4",
+        "Absences": 1754,
+        "Seances": 14356,
+        "TauxAbsenteisme": 0.122179
+      },
+      {
+        "CodePeriode": "P2627S5",
+        "Absences": 1605,
+        "Seances": 14424,
+        "TauxAbsenteisme": 0.111273
+      }
+    ],
+    "qualite_assiduite": [
+      {
+        "QualiteAssiduite": "ABSENCES_MANQUANTES",
+        "Lignes": 3
+      },
+      {
+        "QualiteAssiduite": "ABSENCES_NEGATIVES",
+        "Lignes": 2
+      },
+      {
+        "QualiteAssiduite": "ABSENCES_SUP_SEANCES",
+        "Lignes": 4
+      },
+      {
+        "QualiteAssiduite": "OK",
+        "Lignes": 4791
+      }
+    ]
+  },
+  "modules_difficiles": {
+    "critere": "Moyenne de NoteFinaleModule la plus basse (S1-S4) ; TauxSous10 = notes < 10 / notes finales",
+    "par_module": [
+      {
+        "CodeModule": "M_INDUS_S1_03",
+        "LibelleModule": "Communication professionnelle",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S1",
+        "Coefficient": 2,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.1743,
+        "NotesSous10": 28,
+        "TauxSous10": 0.466667,
+        "TauxAbsenteisme": 0.126667
+      },
+      {
+        "CodeModule": "M_INDUS_S1_04",
+        "LibelleModule": "Méthodologie",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S1",
+        "Coefficient": 3,
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.2337,
+        "NotesSous10": 27,
+        "TauxSous10": 0.457627,
+        "TauxAbsenteisme": 0.123077
+      },
+      {
+        "CodeModule": "M_INDUS_S1_01",
+        "LibelleModule": "Mathématiques appliquées",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S1",
+        "Coefficient": 2,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.4777,
+        "NotesSous10": 24,
+        "TauxSous10": 0.4,
+        "TauxAbsenteisme": 0.151416
+      },
+      {
+        "CodeModule": "M_INFO_S1_03",
+        "LibelleModule": "Communication professionnelle",
+        "CodeFiliere": "INFO",
+        "CodeSemestre": "S1",
+        "Coefficient": 2,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.4983,
+        "NotesSous10": 26,
+        "TauxSous10": 0.433333,
+        "TauxAbsenteisme": 0.131236
+      },
+      {
+        "CodeModule": "M_INDUS_S2_02",
+        "LibelleModule": "Programmation - INDUS",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S2",
+        "Coefficient": 3,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.581,
+        "NotesSous10": 22,
+        "TauxSous10": 0.366667,
+        "TauxAbsenteisme": 0.141723
+      },
+      {
+        "CodeModule": "M_INFO_S1_01",
+        "LibelleModule": "Mathématiques appliquées",
+        "CodeFiliere": "INFO",
+        "CodeSemestre": "S1",
+        "Coefficient": 2,
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.6483,
+        "NotesSous10": 23,
+        "TauxSous10": 0.389831,
+        "TauxAbsenteisme": 0.13009
+      },
+      {
+        "CodeModule": "M_INFO_S2_02",
+        "LibelleModule": "Programmation",
+        "CodeFiliere": "INFO",
+        "CodeSemestre": "S2",
+        "Coefficient": 3,
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.6846,
+        "NotesSous10": 24,
+        "TauxSous10": 0.40678,
+        "TauxAbsenteisme": 0.114155
+      },
+      {
+        "CodeModule": "M_INFO_S1_04",
+        "LibelleModule": "Méthodologie",
+        "CodeFiliere": "INFO",
+        "CodeSemestre": "S1",
+        "Coefficient": 3,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.7083,
+        "NotesSous10": 21,
+        "TauxSous10": 0.35,
+        "TauxAbsenteisme": 0.138761
+      },
+      {
+        "CodeModule": "M_INDUS_S2_03",
+        "LibelleModule": "Bases de données",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S2",
+        "Coefficient": 2,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.7217,
+        "NotesSous10": 28,
+        "TauxSous10": 0.466667,
+        "TauxAbsenteisme": 0.155361
+      },
+      {
+        "CodeModule": "M_INDUS_S3_01",
+        "LibelleModule": "Probabilités",
+        "CodeFiliere": "INDUS",
+        "CodeSemestre": "S3",
+        "Coefficient": 2,
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.7405,
+        "NotesSous10": 24,
+        "TauxSous10": 0.4,
+        "TauxAbsenteisme": 0.119565
+      }
+    ],
+    "par_libelle": [
+      {
+        "LibelleModule": "Programmation - INDUS",
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.581,
+        "TauxSous10": 0.366667
+      },
+      {
+        "LibelleModule": "Programmation",
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.6846,
+        "TauxSous10": 0.40678
+      },
+      {
+        "LibelleModule": "Méthodologie",
+        "NotesFinales": 238,
+        "MoyenneNoteFinale": 10.8157,
+        "TauxSous10": 0.37395
+      },
+      {
+        "LibelleModule": "Communication professionnelle",
+        "NotesFinales": 237,
+        "MoyenneNoteFinale": 10.8164,
+        "TauxSous10": 0.392405
+      },
+      {
+        "LibelleModule": "Algorithmique - INDUS",
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.8322,
+        "TauxSous10": 0.372881
+      },
+      {
+        "LibelleModule": "Systèmes d’information - INDUS",
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.879,
+        "TauxSous10": 0.416667
+      },
+      {
+        "LibelleModule": "Algorithmique",
+        "NotesFinales": 60,
+        "MoyenneNoteFinale": 10.9688,
+        "TauxSous10": 0.416667
+      },
+      {
+        "LibelleModule": "Algorithmique - LOG",
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 10.99,
+        "TauxSous10": 0.423729
+      },
+      {
+        "LibelleModule": "Mathématiques appliquées",
+        "NotesFinales": 237,
+        "MoyenneNoteFinale": 11.0133,
+        "TauxSous10": 0.375527
+      },
+      {
+        "LibelleModule": "Tableaux de bord - INDUS",
+        "NotesFinales": 59,
+        "MoyenneNoteFinale": 11.0169,
+        "TauxSous10": 0.389831
+      }
+    ]
+  },
+  "machine_learning": {
+    "donnees": {
+      "developpement_S1_S3": 699,
+      "test_S4": 236,
+      "historique_eligible_S1_S4": 935,
+      "previsions_S5": 240
+    },
+    "modeles_retenus": {
+      "classification": "RandomForestClassifier",
+      "regression": "Ridge"
+    },
+    "classification_test_S4": {
+      "DummyClassifier": {
+        "accuracy": 0.6016949152542372,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.37566137566137564,
+        "roc_auc": 0.5,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.6016949152542372,
+            "rappel": 1.0,
+            "f1": 0.7513227513227513,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.0,
+            "rappel": 0.0,
+            "f1": 0.0,
+            "effectif": 94
+          }
+        },
+        "matrice_confusion": {
+          "lignes=reel, colonnes=predit": [
+            "Non admis",
+            "Admis"
+          ],
+          "valeurs": [
+            [
+              142,
+              0
+            ],
+            [
+              94,
+              0
+            ]
+          ]
+        }
+      },
+      "LogisticRegression": {
+        "accuracy": 0.923728813559322,
+        "balanced_accuracy": 0.9222355409050045,
+        "macro_f1": 0.9207166853303472,
+        "roc_auc": 0.9833682948756368,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9428571428571428,
+            "rappel": 0.9295774647887324,
+            "f1": 0.9361702127659575,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.8958333333333334,
+            "rappel": 0.9148936170212766,
+            "f1": 0.9052631578947369,
+            "effectif": 94
+          }
+        },
+        "matrice_confusion": {
+          "lignes=reel, colonnes=predit": [
+            "Non admis",
+            "Admis"
+          ],
+          "valeurs": [
+            [
+              132,
+              10
+            ],
+            [
+              8,
+              86
+            ]
+          ]
+        }
+      },
+      "DecisionTreeClassifier": {
+        "accuracy": 0.9194915254237288,
+        "balanced_accuracy": 0.9187144141444411,
+        "macro_f1": 0.9164539509232174,
+        "roc_auc": 0.9548996104285286,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9424460431654677,
+            "rappel": 0.9225352112676056,
+            "f1": 0.9323843416370107,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.8865979381443299,
+            "rappel": 0.9148936170212766,
+            "f1": 0.900523560209424,
+            "effectif": 94
+          }
+        },
+        "matrice_confusion": {
+          "lignes=reel, colonnes=predit": [
+            "Non admis",
+            "Admis"
+          ],
+          "valeurs": [
+            [
+              131,
+              11
+            ],
+            [
+              8,
+              86
+            ]
+          ]
+        }
+      },
+      "RandomForestClassifier": {
+        "accuracy": 0.9449152542372882,
+        "balanced_accuracy": 0.943437219059035,
+        "macro_f1": 0.942640267728607,
+        "roc_auc": 0.984492058735391,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9574468085106383,
+            "rappel": 0.9507042253521126,
+            "f1": 0.9540636042402827,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.9263157894736842,
+            "rappel": 0.9361702127659575,
+            "f1": 0.9312169312169312,
+            "effectif": 94
+          }
+        },
+        "matrice_confusion": {
+          "lignes=reel, colonnes=predit": [
+            "Non admis",
+            "Admis"
+          ],
+          "valeurs": [
+            [
+              135,
+              7
+            ],
+            [
+              6,
+              88
+            ]
+          ]
+        }
+      }
+    },
+    "regression_test_S4": {
+      "DummyRegressor": {
+        "mae": 2.332564498920977,
+        "rmse": 2.9110016543240973,
+        "r2": -0.012610799630440317
+      },
+      "Ridge": {
+        "mae": 0.42228409202212375,
+        "rmse": 0.54025150487646,
+        "r2": 0.9651221567940209
+      },
+      "RandomForestRegressor": {
+        "mae": 0.4846801631485412,
+        "rmse": 0.616239918009007,
+        "r2": 0.9546207509750962
+      }
+    },
+    "rapprochement_dw_local": {
+      "conforme": true,
+      "ecarts": 0
+    }
+  },
+  "previsions_S5": {
+    "global": {
+      "Predictions": 240,
+      "PreditsAdmis": 124,
+      "PreditsNonAdmis": 116,
+      "MoyennePredite": 11.6925,
+      "Min": 4.5854,
+      "Max": 18.0076,
+      "ClasseEtMoyenneDiscordantes": 3
+    },
+    "par_filiere": [
+      {
+        "CodeFiliere": "ENER",
+        "NomFiliere": "Énergie et environnement",
+        "Predictions": 60,
+        "PreditsAdmis": 38,
+        "PreditsNonAdmis": 22,
+        "MoyennePreditePonctuelle": 12.2735,
+        "MoyennePrediteMin": 4.5854,
+        "MoyennePrediteMax": 17.6831,
+        "ProbabiliteAdmisMoyenne": 0.600056,
+        "PartPreditsAdmis": 0.633333
+      },
+      {
+        "CodeFiliere": "INDUS",
+        "NomFiliere": "Génie industriel",
+        "Predictions": 60,
+        "PreditsAdmis": 26,
+        "PreditsNonAdmis": 34,
+        "MoyennePreditePonctuelle": 11.2247,
+        "MoyennePrediteMin": 5.2582,
+        "MoyennePrediteMax": 17.2143,
+        "ProbabiliteAdmisMoyenne": 0.420652,
+        "PartPreditsAdmis": 0.433333
+      },
+      {
+        "CodeFiliere": "INFO",
+        "NomFiliere": "Informatique et données",
+        "Predictions": 60,
+        "PreditsAdmis": 28,
+        "PreditsNonAdmis": 32,
+        "MoyennePreditePonctuelle": 11.4411,
+        "MoyennePrediteMin": 4.7979,
+        "MoyennePrediteMax": 18.0076,
+        "ProbabiliteAdmisMoyenne": 0.472075,
+        "PartPreditsAdmis": 0.466667
+      },
+      {
+        "CodeFiliere": "LOG",
+        "NomFiliere": "Logistique et systèmes",
+        "Predictions": 60,
+        "PreditsAdmis": 32,
+        "PreditsNonAdmis": 28,
+        "MoyennePreditePonctuelle": 11.8306,
+        "MoyennePrediteMin": 5.3703,
+        "MoyennePrediteMax": 17.9517,
+        "ProbabiliteAdmisMoyenne": 0.514455,
+        "PartPreditsAdmis": 0.533333
+      }
+    ],
+    "note": "MoyennePredite = estimation ponctuelle du modele Ridge ; classe issue du Random Forest (modeles distincts)."
+  },
+  "rapports_pentaho": {
+    "generated_at": "2026-12-23T19:57:28",
+    "export_dir": "05_Pentaho_Reporting\\exports\\20261223-195233-855",
+    "pdf": {
+      "R01": {
+        "fichier": "R01_Performance_Academique.pdf",
+        "octets": 11401
+      },
+      "R02": {
+        "fichier": "R02_Modules_Assiduite.pdf",
+        "octets": 44090
+      }
+    },
+    "pages": {
+      "R01": 4,
+      "R02": 14
+    },
+    "indicateurs": {
+      "R01_synthese": {
+        "Niveau": 3,
+        "AnneeUniversitaire": null,
+        "CodeSemestre": null,
+        "CodeFiliere": null,
+        "Libelle": "Synthèse générale",
+        "Inscrits": 1200,
+        "Calculables": 935,
+        "Admis": 358,
+        "NonAdmis": 577,
+        "TauxReussite": 0.38288770053475935,
+        "MoyenneGenerale": 11.2134524,
+        "MoyenneMin": 3.421,
+        "MoyenneMax": 18.933,
+        "CategorieGraphique": null
+      },
+      "R01_taux_reussite": 0.38288770053475935,
+      "R02_sous_totaux_semestre": [
+        {
+          "AnneeUniversitaire": "2024-2025",
+          "CodeSemestre": "S1",
+          "Effectif": 240,
+          "MoyenneCC": 10.93801047,
+          "MoyenneTP": 11.66290491,
+          "MoyenneExamen": 10.692163,
+          "MoyenneFinale": 10.94943097,
+          "TotalSeances": 14368,
+          "TotalAbsences": 1839,
+          "SeancesTaux": 14326,
+          "TauxAbsenteisme": 0.12836800223370096
+        },
+        {
+          "AnneeUniversitaire": "2024-2025",
+          "CodeSemestre": "S2",
+          "Effectif": 240,
+          "MoyenneCC": 11.14958246,
+          "MoyenneTP": 11.74316996,
+          "MoyenneExamen": 10.93253388,
+          "MoyenneFinale": 11.15584728,
+          "TotalSeances": 14412,
+          "TotalAbsences": 1803,
+          "SeancesTaux": 14394,
+          "TauxAbsenteisme": 0.12526052521884118
+        },
+        {
+          "AnneeUniversitaire": "2025-2026",
+          "CodeSemestre": "S3",
+          "Effectif": 240,
+          "MoyenneCC": 11.3107628,
+          "MoyenneTP": 12.08112617,
+          "MoyenneExamen": 11.11137787,
+          "MoyenneFinale": 11.37107966,
+          "TotalSeances": 14498,
+          "TotalAbsences": 1686,
+          "SeancesTaux": 14480,
+          "TauxAbsenteisme": 0.11643646408839779
+        },
+        {
+          "AnneeUniversitaire": "2025-2026",
+          "CodeSemestre": "S4",
+          "Effectif": 240,
+          "MoyenneCC": 11.48362877,
+          "MoyenneTP": 12.09498956,
+          "MoyenneExamen": 11.2379562,
+          "MoyenneFinale": 11.48120292,
+          "TotalSeances": 14400,
+          "TotalAbsences": 1754,
+          "SeancesTaux": 14356,
+          "TauxAbsenteisme": 0.12217887991083867
+        },
+        {
+          "AnneeUniversitaire": "2026-2027",
+          "CodeSemestre": "S5",
+          "Effectif": 240,
+          "MoyenneCC": 11.63743482,
+          "MoyenneTP": 12.36089676,
+          "MoyenneExamen": null,
+          "MoyenneFinale": null,
+          "TotalSeances": 14440,
+          "TotalAbsences": 1605,
+          "SeancesTaux": 14424,
+          "TauxAbsenteisme": 0.11127287853577371
+        }
+      ],
+      "R02_alertes": {
+        "note_finale_sous_12": 62,
+        "absenteisme_20": 0
+      }
+    },
+    "summary": {
+      "PASS": 16,
+      "FAIL": 0
+    }
+  },
+  "controles": {
+    "etl_b1": {
+      "PASS": 55,
+      "FAIL": 0,
+      "NON_EXECUTE": 0
+    },
+    "integration": {
+      "PASS": 22,
+      "FAIL": 0,
+      "NON_EXECUTE": 0
+    },
+    "rapports": {
+      "PASS": 16,
+      "FAIL": 0
+    },
+    "rejeu": {
+      "I13": "PASS",
+      "I14": "PASS",
+      "I15": "PASS"
+    },
+    "rejeu_b1": "PASS"
+  }
+}

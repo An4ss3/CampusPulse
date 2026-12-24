@@ -1,0 +1,141 @@
+table Prévisions
+	lineageTag: bfdea5c5-a800-5262-9360-d09b41f7be6b
+
+	/// Prédictions courantes, une par inscription conformément à la vue SQL.
+	measure 'Nombre de prédictions courantes' = COALESCE(COUNTROWS('Prévisions'), 0)
+		formatString: #,0
+		displayFolder: Effectifs
+		lineageTag: 01b53ca3-e9f2-501a-b5b3-52ff992e6295
+
+	/// Prédictions courantes ayant la classe « Admis ».
+	measure 'Admis prédits' = CALCULATE([Nombre de prédictions courantes], KEEPFILTERS('Prévisions'[Classe prédite] = "Admis"))
+		formatString: #,0
+		displayFolder: Effectifs
+		lineageTag: 4d536556-5b6e-5fd3-91a5-75965e97ef0e
+
+	/// Prédictions courantes ayant la classe « Non admis ».
+	measure 'Non admis prédits' = CALCULATE([Nombre de prédictions courantes], KEEPFILTERS('Prévisions'[Classe prédite] = "Non admis"))
+		formatString: #,0
+		displayFolder: Effectifs
+		lineageTag: d7af70a8-a695-5142-bf52-10b80166a0e2
+
+	/// Part prédite dans la classe Admis.
+	measure 'Taux de réussite prévisionnel' = DIVIDE([Admis prédits], [Nombre de prédictions courantes])
+		formatString: 0.0%
+		displayFolder: Scores
+		lineageTag: c9facc1b-a571-58ac-b32a-5c4db8ba5fad
+
+	/// Moyenne des estimations disponibles, à poids égal par inscription.
+	measure 'Moyenne finale prédite' = AVERAGE('Prévisions'[Moyenne estimée])
+		formatString: 0.00
+		displayFolder: Scores
+		lineageTag: c012de52-9c5c-5dff-892e-dffc1929d482
+
+	/// Nombre d’estimations non vides dans la tranche affichée.
+	measure 'Estimations numériques' = COUNT('Prévisions'[Moyenne estimée])
+		formatString: #,0
+		displayFolder: Scores
+		lineageTag: b6efc52d-901b-596c-bb95-1efde9261a77
+
+	column IDInscription
+		dataType: string
+		isHidden
+		lineageTag: 14200100-bf8f-5785-bdd5-f18c4dab7395
+		summarizeBy: none
+		sourceColumn: IDInscription
+
+	column EtudiantKey
+		dataType: int64
+		isHidden
+		lineageTag: f2bcb2b6-7cca-5eb8-b25f-1a354bb56b7f
+		summarizeBy: none
+		sourceColumn: EtudiantKey
+
+	column FiliereKey
+		dataType: int64
+		isHidden
+		lineageTag: db7c313d-1284-5344-af02-0ad68ea54534
+		summarizeBy: none
+		sourceColumn: FiliereKey
+
+	column PeriodeKey
+		dataType: int64
+		isHidden
+		lineageTag: 11976c7e-8242-5cda-8fa5-18377e340eb1
+		summarizeBy: none
+		sourceColumn: PeriodeKey
+
+	column 'Classe prédite'
+		dataType: string
+		lineageTag: b57a0792-50eb-5adf-aeb6-173ce8afb577
+		summarizeBy: none
+		sourceColumn: ClassePredite
+
+	column 'Moyenne estimée'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 1d3b8328-0161-5eaf-9ac5-2e07dc769f30
+		summarizeBy: none
+		sourceColumn: MoyennePredite
+
+	column 'Tranche de moyenne estimée'
+		dataType: string
+		lineageTag: 88bbb838-1307-56aa-8cef-7b9de7d1cf2b
+		summarizeBy: none
+		sourceColumn: TrancheMoyenne
+		sortByColumn: 'Ordre de tranche'
+
+	column 'Ordre de tranche'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1affca24-5e46-56fb-9a5b-6961b91e1f9c
+		summarizeBy: none
+		sourceColumn: OrdreTranche
+
+	column Modèle
+		dataType: string
+		lineageTag: 2ecc920a-0202-5909-90e9-737c52feee8d
+		summarizeBy: none
+		sourceColumn: ModelName
+
+	column 'Version du modèle'
+		dataType: string
+		lineageTag: de3e6809-3276-5ebd-88f1-4d879b98af46
+		summarizeBy: none
+		sourceColumn: ModelVersion
+
+	column 'Date de prévision'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 153533f4-be0b-5a93-8064-124f1afbb431
+		summarizeBy: none
+		sourceColumn: DatePrediction
+
+	column 'Exécution du modèle'
+		dataType: string
+		isHidden
+		lineageTag: 935e282b-db77-5648-b0c8-70d267a66ee7
+		summarizeBy: none
+		sourceColumn: PredictionRunID
+
+	partition Prévisions = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    Courantes = Source{[Schema = "dw", Item = "vw_Predictions_Courantes"]}[Data],
+				    Fait = Source{[Schema = "dw", Item = "FactPrediction"]}[Data],
+				    Cles = Table.SelectColumns(Fait, {"PredictionKey", "EtudiantKey", "FiliereKey", "PeriodeKey"}),
+				    Jointure = Table.NestedJoin(Courantes, {"PredictionKey"}, Cles, {"PredictionKey"}, "ClesDW", JoinKind.Inner),
+				    RelationsDW = Table.ExpandTableColumn(Jointure, "ClesDW", {"EtudiantKey", "FiliereKey", "PeriodeKey"}),
+				    Ordre = Table.AddColumn(RelationsDW, "OrdreTranche", each if [MoyennePredite] = null then null else List.Min({9, Number.RoundDown([MoyennePredite] / 2)}), Int64.Type),
+				    Libelles = {"[0 ; 2[", "[2 ; 4[", "[4 ; 6[", "[6 ; 8[", "[8 ; 10[", "[10 ; 12[", "[12 ; 14[", "[14 ; 16[", "[16 ; 18[", "[18 ; 20]"},
+				    Enrichi = Table.AddColumn(Ordre, "TrancheMoyenne", each if [OrdreTranche] = null then null else Libelles{[OrdreTranche]}, type text),
+				    Projection = Table.SelectColumns(Enrichi, {"IDInscription", "EtudiantKey", "FiliereKey", "PeriodeKey", "ClassePredite", "MoyennePredite", "TrancheMoyenne", "OrdreTranche", "ModelName", "ModelVersion", "DatePrediction", "PredictionRunID"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

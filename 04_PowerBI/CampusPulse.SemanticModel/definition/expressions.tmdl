@@ -1,0 +1,10 @@
+expression ServeurSQL = "localhost,1433" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: bb48ffb2-1bcc-5f72-94e6-704b0d9be54e
+
+	annotation PBI_ResultType = Text
+
+expression BaseSQL = "CampusPulseDW" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 312fe44c-208a-5644-8eb8-28784fcc93b8
+
+	annotation PBI_ResultType = Text
+

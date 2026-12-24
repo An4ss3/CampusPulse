@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_09B_STG_Resoudre_Lot</name>
+    <description>Identifie le lot staging (RUNNING ou SUCCESS valide) des sources courantes.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>HASH_01</name><default_value></default_value><description>SHA-256 source 01</description></parameter>
+      <parameter><name>HASH_02</name><default_value></default_value><description>SHA-256 source 02</description></parameter>
+      <parameter><name>HASH_03</name><default_value></default_value><description>SHA-256 source 03</description></parameter>
+      <parameter><name>HASH_04</name><default_value></default_value><description>SHA-256 source 04</description></parameter>
+      <parameter><name>HASH_05</name><default_value></default_value><description>SHA-256 source 05</description></parameter>
+      <parameter><name>HASH_06</name><default_value></default_value><description>SHA-256 source 06</description></parameter>
+      <parameter><name>HASH_07</name><default_value></default_value><description>SHA-256 source 07</description></parameter>
+      <parameter><name>HASH_08</name><default_value></default_value><description>SHA-256 source 08</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Un lot staging SUCCESS n'est réutilisé que si ses 8 empreintes, ses 14 985 lignes et tous ses contrôles sont confirmés ; sinon INVALID. Le pilote P3.1 n'est jamais sélectionné (JobName distinct).</note><xloc>60</xloc><yloc>130</yloc><width>760</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire les empreintes</from><to>Rechercher le lot staging</to><enabled>Y</enabled></hop>
+    <hop><from>Rechercher le lot staging</from><to>Journaliser le lot staging</to><enabled>Y</enabled></hop>
+    <hop><from>Journaliser le lot staging</from><to>Publier STG_BATCH_ID et STG_STATUS</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire les empreintes</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>HASH_01</name><variable>${HASH_01}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_02</name><variable>${HASH_02}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_03</name><variable>${HASH_03}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_04</name><variable>${HASH_04}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_05</name><variable>${HASH_05}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_06</name><variable>${HASH_06}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_07</name><variable>${HASH_07}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field><field><name>HASH_08</name><variable>${HASH_08}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechercher le lot staging</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+DECLARE @h nvarchar(600) = CONCAT(?, ?, ?, ?, ?, ?, ?, ?);
+DECLARE @canon char(64) = LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CAST(@h AS varchar(600))), 2));
+DECLARE @stageHash char(64) = LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', 'CampusPulse/STAGING/v1:' + @canon), 2));
+DECLARE @batch int, @status varchar(10);
+SELECT TOP 1 @batch=BatchID, @status=Status FROM etl.BatchExecution
+WHERE JobName=N'P3.2_STAGING_COMPLET' AND BatchType=N'SOURCES_DW' AND SourceSetHash=@stageHash AND Status IN (N'SUCCESS', N'RUNNING')
+ORDER BY CASE Status WHEN N'SUCCESS' THEN 0 ELSE 1 END, BatchID DESC;
+IF @status='SUCCESS' AND (
+     (SELECT COUNT(*) FROM etl.SourceFileLog WHERE BatchID=@batch) <> 8
+  OR (SELECT SUM(RowsRead) FROM etl.SourceFileLog WHERE BatchID=@batch) <> 14985
+  OR EXISTS (SELECT 1 FROM etl.QualityControl WHERE BatchID=@batch AND Status<>N'PASS')
+  OR @h NOT LIKE '%' + (SELECT FileSHA256 FROM etl.SourceFileLog WHERE BatchID=@batch AND SourceName=N'Examens_Finaux') + '%')
+    SET @status='INVALID';
+SELECT ISNULL(@batch, 0) AS StgBatchID, ISNULL(@status, 'ABSENT') AS StgStatus,
+       CAST(CONCAT('STG_RESOLVED=', ISNULL(@status, 'ABSENT'), '|', ISNULL(@batch, 0)) AS varchar(100)) AS StgResult;
+]]></sql>
+    <limit>0</limit><lookup>Lire les empreintes</lookup><execute_each_row>Y</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser le lot staging</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>StgResult</name></field></fields>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Publier STG_BATCH_ID et STG_STATUS</name><type>SetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><field_name>StgBatchID</field_name><variable_name>STG_BATCH_ID</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>StgStatus</field_name><variable_name>STG_STATUS</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field></fields><use_formatting>Y</use_formatting>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

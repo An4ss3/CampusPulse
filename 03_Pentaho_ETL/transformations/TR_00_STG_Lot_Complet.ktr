@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_00_STG_Lot_Complet</name>
+    <description>Initialise, valide et clôture le lot des huit sources. Contrôle le rejeu par empreinte.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>ACTION</name><default_value>INIT</default_value><description>INIT, COMPLETE ou FAILED</description></parameter>
+      <parameter><name>BATCH_ID</name><default_value>0</default_value><description>Identifiant du lot RUNNING</description></parameter>
+      <parameter><name>HASH_01</name><default_value/><description>SHA-256 de 01_Filieres.xlsx</description></parameter>
+      <parameter><name>HASH_02</name><default_value/><description>SHA-256 de 02_Etudiants.xlsx</description></parameter>
+      <parameter><name>HASH_03</name><default_value/><description>SHA-256 de 03_Modules.xlsx</description></parameter>
+      <parameter><name>HASH_04</name><default_value/><description>SHA-256 de 04_Periodes.xlsx</description></parameter>
+      <parameter><name>HASH_05</name><default_value/><description>SHA-256 de 05_Inscriptions.xlsx</description></parameter>
+      <parameter><name>HASH_06</name><default_value/><description>SHA-256 de 06_Notes_CC_TP.xlsx</description></parameter>
+      <parameter><name>HASH_07</name><default_value/><description>SHA-256 de 07_Assiduite.xlsx</description></parameter>
+      <parameter><name>HASH_08</name><default_value/><description>SHA-256 de 08_Examens_Finaux.xlsx</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Lire les paramètres du lot</from><to>Gérer le lot SQL Server</to><enabled>Y</enabled></hop>
+    <hop><from>Gérer le lot SQL Server</from><to>Journaliser le résultat du lot</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire les paramètres du lot</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields>
+      <field><name>Action</name><variable>${ACTION}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>BatchID</name><variable>${BATCH_ID}</variable><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash01</name><variable>${HASH_01}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash02</name><variable>${HASH_02}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash03</name><variable>${HASH_03}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash04</name><variable>${HASH_04}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash05</name><variable>${HASH_05}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash06</name><variable>${HASH_06}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash07</name><variable>${HASH_07}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Hash08</name><variable>${HASH_08}</variable><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>120</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Gérer le lot SQL Server</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @action varchar(8)=?, @batch int=?;
+DECLARE @h01 varchar(128)=?, @h02 varchar(128)=?, @h03 varchar(128)=?, @h04 varchar(128)=?, @h05 varchar(128)=?, @h06 varchar(128)=?, @h07 varchar(128)=?, @h08 varchar(128)=?;
+DECLARE @job nvarchar(100)=N'P3.2_STAGING_COMPLET';
+DECLARE @sources TABLE (
+    Ord int PRIMARY KEY, SourceName varchar(30), FileName varchar(260), FileHash varchar(128),
+    Expected int, Actual int, FirstRow int, LastRow int, CorrectFileRows int
+);
+INSERT @sources (Ord, SourceName, FileName, FileHash, Expected) VALUES
+    (1, 'Filieres', '01_Filieres.xlsx', @h01, 4),
+    (2, 'Etudiants', '02_Etudiants.xlsx', @h02, 240),
+    (3, 'Modules', '03_Modules.xlsx', @h03, 80),
+    (4, 'Periodes', '04_Periodes.xlsx', @h04, 5),
+    (5, 'Inscriptions', '05_Inscriptions.xlsx', @h05, 1206),
+    (6, 'Notes_CC_TP', '06_Notes_CC_TP.xlsx', @h06, 4805),
+    (7, 'Assiduite', '07_Assiduite.xlsx', @h07, 4803),
+    (8, 'Examens_Finaux', '08_Examens_Finaux.xlsx', @h08, 3842);
+IF EXISTS (SELECT 1 FROM @sources WHERE FileHash IS NULL OR LEN(FileHash)<>64
+           OR FileHash COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9a-f]%')
+    THROW 51010, 'Invalid staging file hashes.', 1;
+
+DECLARE @sourceHash char(64)=LOWER(CONVERT(char(64),
+    HASHBYTES('SHA2_256', CONCAT(@h01, @h02, @h03, @h04, @h05, @h06, @h07, @h08)),2));
+-- Keep the canonical hash available for the future DW job.
+DECLARE @stageHash char(64)=LOWER(CONVERT(char(64),
+    HASHBYTES('SHA2_256', 'CampusPulse/STAGING/v1:' + @sourceHash),2));
+DECLARE @status varchar(16), @metadataOK bit=1;
+DECLARE @checks TABLE (Code varchar(60) PRIMARY KEY, TargetTable varchar(128), Expected int, Actual int);
+
+BEGIN TRANSACTION;
+IF @action='INIT'
+BEGIN
+    SET @batch=NULL;
+    SELECT @batch=BatchID FROM etl.BatchExecution
+    WHERE BatchType=N'SOURCES_DW' AND SourceSetHash=@stageHash AND Status=N'SUCCESS' AND JobName=@job;
+    IF @batch IS NULL
+    BEGIN
+        INSERT etl.BatchExecution (JobName, BatchType, SourceSetHash, Status, Message)
+        VALUES (@job,N'SOURCES_DW',@stageHash,N'RUNNING',CONCAT('SourceSetSHA256=',@sourceHash));
+        SET @batch=CONVERT(int,SCOPE_IDENTITY());
+        SET @status='RUNNING';
+    END
+    ELSE SET @action='VERIFY';
+END
+ELSE IF @action NOT IN ('COMPLETE','FAILED')
+    THROW 51011, 'Unknown staging action.', 1;
+
+IF @action IN ('VERIFY','COMPLETE','FAILED')
+BEGIN
+    IF @action<>'VERIFY' AND NOT EXISTS (
+        SELECT 1 FROM etl.BatchExecution WITH (UPDLOCK,HOLDLOCK)
+        WHERE BatchID=@batch AND JobName=@job AND SourceSetHash=@stageHash AND Status=N'RUNNING')
+        THROW 51012, 'Staging batch is not running.', 1;
+
+    UPDATE s SET Actual=a.Actual, FirstRow=a.FirstRow, LastRow=a.LastRow, CorrectFileRows=a.CorrectFileRows
+    FROM @sources s JOIN (
+        SELECT 1, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '01_Filieres.xlsx' THEN 1 END)
+        FROM stg.Filieres WHERE BatchID=@batch
+        UNION ALL
+        SELECT 2, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '02_Etudiants.xlsx' THEN 1 END)
+        FROM stg.Etudiants WHERE BatchID=@batch
+        UNION ALL
+        SELECT 3, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '03_Modules.xlsx' THEN 1 END)
+        FROM stg.Modules WHERE BatchID=@batch
+        UNION ALL
+        SELECT 4, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '04_Periodes.xlsx' THEN 1 END)
+        FROM stg.Periodes WHERE BatchID=@batch
+        UNION ALL
+        SELECT 5, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '05_Inscriptions.xlsx' THEN 1 END)
+        FROM stg.Inscriptions WHERE BatchID=@batch
+        UNION ALL
+        SELECT 6, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '06_Notes_CC_TP.xlsx' THEN 1 END)
+        FROM stg.Notes_CC_TP WHERE BatchID=@batch
+        UNION ALL
+        SELECT 7, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '07_Assiduite.xlsx' THEN 1 END)
+        FROM stg.Assiduite WHERE BatchID=@batch
+        UNION ALL
+        SELECT 8, COUNT(*), MIN(SourceRowNumber), MAX(SourceRowNumber),
+               COUNT(CASE WHEN SourceFile = '08_Examens_Finaux.xlsx' THEN 1 END)
+        FROM stg.Examens_Finaux WHERE BatchID=@batch
+    ) a(Ord,Actual,FirstRow,LastRow,CorrectFileRows) ON a.Ord=s.Ord;
+
+    INSERT @checks
+    SELECT 'ROWS_'+SourceName, 'stg.'+SourceName, Expected, Actual FROM @sources
+    UNION ALL
+    SELECT 'TRACE_'+SourceName, 'stg.'+SourceName, 0,
+           CASE WHEN FirstRow=2 AND LastRow=Expected+1 AND Actual=Expected AND CorrectFileRows=Expected THEN 0 ELSE 1 END
+    FROM @sources
+    UNION ALL SELECT 'ROWS_TOTAL',NULL,14985,SUM(Actual) FROM @sources;
+
+    INSERT @checks VALUES
+    ('DUP_Inscriptions', 'stg.Inscriptions', 4, (SELECT COUNT(*)-COUNT(DISTINCT IDInscription) FROM stg.Inscriptions WHERE BatchID=@batch)),
+    ('DUP_Notes_CC_TP', 'stg.Notes_CC_TP', 4, (SELECT COUNT(*)-COUNT(DISTINCT IDNote) FROM stg.Notes_CC_TP WHERE BatchID=@batch)),
+    ('DUP_Assiduite', 'stg.Assiduite', 3, (SELECT COUNT(*)-COUNT(DISTINCT IDAssiduite) FROM stg.Assiduite WHERE BatchID=@batch)),
+    ('DUP_Examens_Finaux', 'stg.Examens_Finaux', 2, (SELECT COUNT(*)-COUNT(DISTINCT IDExamen) FROM stg.Examens_Finaux WHERE BatchID=@batch)),
+    ('REF_ETUDIANT_INCONNU', 'stg.Inscriptions', 2, (SELECT COUNT(*) FROM stg.Inscriptions i WHERE i.BatchID=@batch AND NOT EXISTS (SELECT 1 FROM stg.Etudiants e WHERE e.BatchID=@batch AND e.CodeEtudiant=i.CodeEtudiant))),
+    ('REF_ETUDIANT_NOTE', 'stg.Notes_CC_TP', 1, (SELECT COUNT(*) FROM stg.Notes_CC_TP n WHERE n.BatchID=@batch AND EXISTS (SELECT 1 FROM stg.Inscriptions i WHERE i.BatchID=@batch AND i.IDInscription=n.IDInscription AND NOT EXISTS (SELECT 1 FROM stg.Etudiants e WHERE e.BatchID=@batch AND e.CodeEtudiant=i.CodeEtudiant)))),
+    ('ABS_NoteCC', 'stg.Notes_CC_TP', 0, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteCC=N'ABS')),
+    ('NULL_NoteCC', 'stg.Notes_CC_TP', 9, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteCC IS NULL)),
+    ('HORS_BAREME_NoteCC', 'stg.Notes_CC_TP', 3, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND (TRY_CONVERT(decimal(18,6),NoteCC)<0 OR TRY_CONVERT(decimal(18,6),NoteCC)>20))),
+    ('NON_NUMERIQUE_NoteCC', 'stg.Notes_CC_TP', 0, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteCC<>N'ABS' AND TRY_CONVERT(decimal(18,6),NoteCC) IS NULL)),
+    ('ABS_NoteTP', 'stg.Notes_CC_TP', 6, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteTP=N'ABS')),
+    ('NULL_NoteTP', 'stg.Notes_CC_TP', 0, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteTP IS NULL)),
+    ('HORS_BAREME_NoteTP', 'stg.Notes_CC_TP', 2, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND (TRY_CONVERT(decimal(18,6),NoteTP)<0 OR TRY_CONVERT(decimal(18,6),NoteTP)>20))),
+    ('NON_NUMERIQUE_NoteTP', 'stg.Notes_CC_TP', 0, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND NoteTP<>N'ABS' AND TRY_CONVERT(decimal(18,6),NoteTP) IS NULL)),
+    ('ABS_NoteExamen', 'stg.Examens_Finaux', 3, (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@batch AND NoteExamen=N'ABS')),
+    ('NULL_NoteExamen', 'stg.Examens_Finaux', 2, (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@batch AND NoteExamen IS NULL)),
+    ('HORS_BAREME_NoteExamen', 'stg.Examens_Finaux', 2, (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@batch AND (TRY_CONVERT(decimal(18,6),NoteExamen)<0 OR TRY_CONVERT(decimal(18,6),NoteExamen)>20))),
+    ('NON_NUMERIQUE_NoteExamen', 'stg.Examens_Finaux', 0, (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@batch AND NoteExamen<>N'ABS' AND TRY_CONVERT(decimal(18,6),NoteExamen) IS NULL)),
+    ('NULL_NbAbsences', 'stg.Assiduite', 3, (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@batch AND NbAbsences IS NULL)),
+    ('ABSENCES_NEGATIVES', 'stg.Assiduite', 2, (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@batch AND TRY_CONVERT(int,NbAbsences)<0)),
+    ('ABSENCES_SUP_SEANCES', 'stg.Assiduite', 4, (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@batch AND TRY_CONVERT(int,NbAbsences)>TRY_CONVERT(int,NbSeances))),
+    ('FORMAT_DateEntree', 'stg.Etudiants', 0, (SELECT COUNT(*) FROM stg.Etudiants WHERE BatchID=@batch AND (TRY_CONVERT(date,DateEntree,23) IS NULL OR DateEntree<>CONVERT(char(10),TRY_CONVERT(date,DateEntree,23),23)))),
+    ('FORMAT_DateDebut', 'stg.Periodes', 0, (SELECT COUNT(*) FROM stg.Periodes WHERE BatchID=@batch AND (TRY_CONVERT(date,DateDebut,23) IS NULL OR DateDebut<>CONVERT(char(10),TRY_CONVERT(date,DateDebut,23),23)))),
+    ('FORMAT_DateFin', 'stg.Periodes', 0, (SELECT COUNT(*) FROM stg.Periodes WHERE BatchID=@batch AND (TRY_CONVERT(date,DateFin,23) IS NULL OR DateFin<>CONVERT(char(10),TRY_CONVERT(date,DateFin,23),23)))),
+    ('FORMAT_DateInscription', 'stg.Inscriptions', 0, (SELECT COUNT(*) FROM stg.Inscriptions WHERE BatchID=@batch AND (TRY_CONVERT(date,DateInscription,23) IS NULL OR DateInscription<>CONVERT(char(10),TRY_CONVERT(date,DateInscription,23),23)))),
+    ('FORMAT_DateSaisie', 'stg.Notes_CC_TP', 0, (SELECT COUNT(*) FROM stg.Notes_CC_TP WHERE BatchID=@batch AND (TRY_CONVERT(date,DateSaisie,23) IS NULL OR DateSaisie<>CONVERT(char(10),TRY_CONVERT(date,DateSaisie,23),23)))),
+    ('FORMAT_DateMAJ', 'stg.Assiduite', 0, (SELECT COUNT(*) FROM stg.Assiduite WHERE BatchID=@batch AND (TRY_CONVERT(date,DateMAJ,23) IS NULL OR DateMAJ<>CONVERT(char(10),TRY_CONVERT(date,DateMAJ,23),23)))),
+    ('FORMAT_DateExamen', 'stg.Examens_Finaux', 0, (SELECT COUNT(*) FROM stg.Examens_Finaux WHERE BatchID=@batch AND (TRY_CONVERT(date,DateExamen,23) IS NULL OR DateExamen<>CONVERT(char(10),TRY_CONVERT(date,DateExamen,23),23))));
+
+    IF @action='VERIFY'
+    BEGIN
+        IF EXISTS (
+            SELECT 1 FROM @sources s WHERE NOT EXISTS (
+                SELECT 1 FROM etl.SourceFileLog l WHERE l.BatchID=@batch AND l.SourceName=s.SourceName
+                  AND l.SourceFile=s.FileName AND l.FileSHA256=s.FileHash AND l.RowsRead=s.Expected))
+           OR EXISTS (
+            SELECT 1 FROM @checks c WHERE NOT EXISTS (
+                SELECT 1 FROM etl.QualityControl q WHERE q.BatchID=@batch AND q.ControlCode=c.Code
+                  AND q.Status='PASS' AND q.ExpectedValue=c.Expected AND q.ActualValue=c.Actual))
+            SET @metadataOK=0;
+        SET @status=CASE WHEN @metadataOK=1 AND NOT EXISTS (SELECT 1 FROM @checks WHERE Expected<>Actual)
+                         THEN 'SKIPPED' ELSE 'INVALID' END;
+    END
+    ELSE
+    BEGIN
+        SET @status=CASE WHEN @action='FAILED' OR EXISTS (SELECT 1 FROM @checks WHERE Expected<>Actual)
+                         THEN 'FAILED' ELSE 'SUCCESS' END;
+        INSERT etl.QualityControl (BatchID,ControlCode,ControlName,TargetTable,ExpectedValue,ActualValue,Status)
+        SELECT @batch,Code,Code,TargetTable,Expected,Actual,CASE WHEN Expected=Actual THEN 'PASS' ELSE 'FAIL' END
+        FROM @checks;
+        IF @status='SUCCESS'
+            INSERT etl.SourceFileLog (BatchID,SourceName,SourceFile,FileSHA256,RowsRead)
+            SELECT @batch,SourceName,FileName,FileHash,Actual FROM @sources;
+        UPDATE etl.BatchExecution SET Status=@status, EndedAt=SYSUTCDATETIME(),
+            Message=CONCAT('SourceSetSHA256=',@sourceHash,
+                CASE WHEN @status='FAILED' THEN '; staging failed. See Run-Staging log and QualityControl.' ELSE '; staging only' END)
+        WHERE BatchID=@batch;
+    END
+END
+COMMIT TRANSACTION;
+
+SELECT CAST(CONCAT('STAGING_RESULT=',@status,'|',@batch) AS varchar(140)) AS PilotResult
+UNION ALL
+SELECT CONCAT('STAGING_COUNT=',SourceName,'|',Expected,'|',Actual)
+FROM @sources WHERE Actual IS NOT NULL;
+    ]]></sql>
+    <lookup>Lire les paramètres du lot</lookup><execute_each_row>Y</execute_each_row>
+    <variables_active>N</variables_active><lazy_conversion_active>N</lazy_conversion_active><limit>0</limit>
+    <GUI><xloc>390</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser le résultat du lot</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows>
+    <fields><field><name>PilotResult</name></field></fields>
+    <GUI><xloc>670</xloc><yloc>160</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

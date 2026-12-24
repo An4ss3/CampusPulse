@@ -1,0 +1,42 @@
+{
+  "name": "CampusPulse",
+  "dataColors": [
+    "#0891B2",
+    "#DC2626",
+    "#1769AA",
+    "#3B82F6",
+    "#102A43",
+    "#243B53",
+    "#647B91",
+    "#1D4D78"
+  ],
+  "background": "#FFFFFF",
+  "secondaryBackground": "#F3F6FA",
+  "foreground": "#243B53",
+  "tableAccent": "#1769AA",
+  "good": "#0891B2",
+  "neutral": "#526A80",
+  "bad": "#DC2626",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#102A43"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#102A43"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#243B53"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#102A43"
+    }
+  }
+}

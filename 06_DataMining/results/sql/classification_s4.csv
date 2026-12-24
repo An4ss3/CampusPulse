@@ -1,0 +1,5 @@
+modele,retenu_avant_S4,accuracy,balanced_accuracy,macro_f1,roc_auc
+DummyClassifier,False,0.601695,0.500000,0.375661,0.500000
+LogisticRegression,False,0.923729,0.922236,0.920717,0.983368
+DecisionTreeClassifier,False,0.919492,0.918714,0.916454,0.954900
+RandomForestClassifier,True,0.944915,0.943437,0.942640,0.984492

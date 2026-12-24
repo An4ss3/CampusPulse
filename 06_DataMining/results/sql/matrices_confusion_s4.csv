@@ -1,0 +1,17 @@
+modele,observe,predit,effectif
+DummyClassifier,Non admis,Non admis,142
+DummyClassifier,Non admis,Admis,0
+DummyClassifier,Admis,Non admis,94
+DummyClassifier,Admis,Admis,0
+LogisticRegression,Non admis,Non admis,132
+LogisticRegression,Non admis,Admis,10
+LogisticRegression,Admis,Non admis,8
+LogisticRegression,Admis,Admis,86
+DecisionTreeClassifier,Non admis,Non admis,131
+DecisionTreeClassifier,Non admis,Admis,11
+DecisionTreeClassifier,Admis,Non admis,8
+DecisionTreeClassifier,Admis,Admis,86
+RandomForestClassifier,Non admis,Non admis,135
+RandomForestClassifier,Non admis,Admis,7
+RandomForestClassifier,Admis,Non admis,6
+RandomForestClassifier,Admis,Admis,88

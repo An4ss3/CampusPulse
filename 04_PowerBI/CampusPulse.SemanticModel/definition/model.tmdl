@@ -1,0 +1,24 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["ServeurSQL", "BaseSQL", "Étudiants", "Filières", "Modules", "Périodes", "Résultats semestriels", "Performance module", "Prévisions"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Étudiants
+ref table Filières
+ref table Modules
+ref table Périodes
+ref table 'Résultats semestriels'
+ref table 'Performance module'
+ref table Prévisions
+
+ref cultureInfo fr-FR
+

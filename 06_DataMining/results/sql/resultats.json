@@ -1,0 +1,299 @@
+{
+  "mode": "sql",
+  "run_id": "20261223T193019Z-f398d9d1f314",
+  "model_version": "1.0.0",
+  "seed": 2026,
+  "date_prediction_utc": "2026-12-23 19:30:19",
+  "env": {
+    "python": "3.13.9",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0",
+    "openpyxl": "3.1.5",
+    "matplotlib": "3.11.2",
+    "threadpoolctl": "3.8.0",
+    "pyodbc": "5.5.0"
+  },
+  "code_sha256": {
+    "data.py": "0ae3a50940105d24e2bad737c1cbab0f966a4f1a5ee3928e65068ea01e54ade3",
+    "modeling.py": "8bd8d2ed95fbf38bb73754d012b7b0aa9005743c9c85fe97745587d78b80799f",
+    "reporting.py": "b981d65a9a7e61ce558409adb82bce26a75a697dbb9e1c423712a35b4f898635",
+    "run.py": "74295e2a7529bf1ec28fe17ef45528624fb58c511aa4b3506e4d2c8356e9b425"
+  },
+  "provenance": {
+    "mode": "sql",
+    "server": "tcp:localhost,1433",
+    "extract_sha256": {
+      "base": "346bb964cf1f26f34ff8e85d86f5098c98f362226acbadcb62459fdea75aa4b1",
+      "modules": "4ea6a3d1469ac2c0098113bba6e0641c290a20225c39a07722dcac46f331989a",
+      "targets": "8a5ad5efac14b914ad882ca0551af9cfcf48c4409d249d63886e8e6c43f21319"
+    }
+  },
+  "rapprochement": {
+    "conforme": true,
+    "ecarts": 0,
+    "source_locale": {
+      "mode": "local",
+      "workbooks_sha256": {
+        "01_Filieres.xlsx": "e362466d1834f7595b262145ea9723d4dc57484a4273602288739da6192c8331",
+        "02_Etudiants.xlsx": "21fc27657af54658a3e371e73bcbb2362e4ccbcdcc5608f805c1a43380084e0c",
+        "03_Modules.xlsx": "ad4fabcb50a5f7f6bbe0cf855aa170d40ce9d20e3b53c16a16f8dfc9101fe71d",
+        "04_Periodes.xlsx": "0268aa747b93dc2bf19a4abf16192df26bffce8a1345fbe0f16d009cb78eecb1",
+        "05_Inscriptions.xlsx": "1c63e1f65fefd930274ccb2a3f1bd1d613f85f4c5bc3a5b8d01cbc7d429dd971",
+        "06_Notes_CC_TP.xlsx": "27a1f7260d4323f9b3d3196614cdcddb301eeaa5d4ae03395961cc47f7d3b555",
+        "07_Assiduite.xlsx": "11a1fc33d71fcb1074e4c4a05619a712a9104b0fe2829bca4356935bd503a2a5",
+        "08_Examens_Finaux.xlsx": "7dd776c720f67c7e33ab8ce54e733d7914a17a08909ab7b58ffa4c8845cd53a4"
+      },
+      "audit_sha256": "2af0d13fc180e509f72c7aa48e39b6fb2be7badce02f9dfa033f0b41af8a0254",
+      "latest_pre_exam_source_date": {
+        "S1": "2024-11-22",
+        "S2": "2025-04-19",
+        "S3": "2025-11-22",
+        "S4": "2026-04-19",
+        "S5": "2026-11-22"
+      }
+    }
+  },
+  "selection": {
+    "classification": "RandomForestClassifier",
+    "regression": "Ridge"
+  },
+  "selection_scores": [
+    {
+      "tache": "classification",
+      "modele": "DummyClassifier",
+      "metrique": "macro_f1",
+      "score": 0.37557171089779784
+    },
+    {
+      "tache": "classification",
+      "modele": "LogisticRegression",
+      "metrique": "macro_f1",
+      "score": 0.9048871532519691
+    },
+    {
+      "tache": "classification",
+      "modele": "DecisionTreeClassifier",
+      "metrique": "macro_f1",
+      "score": 0.8975679953317839
+    },
+    {
+      "tache": "classification",
+      "modele": "RandomForestClassifier",
+      "metrique": "macro_f1",
+      "score": 0.9199824184362169
+    },
+    {
+      "tache": "regression",
+      "modele": "DummyRegressor",
+      "metrique": "mae",
+      "score": 2.3493938557945455
+    },
+    {
+      "tache": "regression",
+      "modele": "Ridge",
+      "metrique": "mae",
+      "score": 0.47809081612661797
+    },
+    {
+      "tache": "regression",
+      "modele": "RandomForestRegressor",
+      "metrique": "mae",
+      "score": 0.5335543128851017
+    }
+  ],
+  "test_s4": {
+    "classification": {
+      "DummyClassifier": {
+        "accuracy": 0.6016949152542372,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.37566137566137564,
+        "roc_auc": 0.5,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.6016949152542372,
+            "rappel": 1.0,
+            "f1": 0.7513227513227513,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.0,
+            "rappel": 0.0,
+            "f1": 0.0,
+            "effectif": 94
+          }
+        },
+        "matrice": [
+          [
+            142,
+            0
+          ],
+          [
+            94,
+            0
+          ]
+        ]
+      },
+      "LogisticRegression": {
+        "accuracy": 0.923728813559322,
+        "balanced_accuracy": 0.9222355409050045,
+        "macro_f1": 0.9207166853303472,
+        "roc_auc": 0.9833682948756368,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9428571428571428,
+            "rappel": 0.9295774647887324,
+            "f1": 0.9361702127659575,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.8958333333333334,
+            "rappel": 0.9148936170212766,
+            "f1": 0.9052631578947369,
+            "effectif": 94
+          }
+        },
+        "matrice": [
+          [
+            132,
+            10
+          ],
+          [
+            8,
+            86
+          ]
+        ]
+      },
+      "DecisionTreeClassifier": {
+        "accuracy": 0.9194915254237288,
+        "balanced_accuracy": 0.9187144141444411,
+        "macro_f1": 0.9164539509232174,
+        "roc_auc": 0.9548996104285286,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9424460431654677,
+            "rappel": 0.9225352112676056,
+            "f1": 0.9323843416370107,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.8865979381443299,
+            "rappel": 0.9148936170212766,
+            "f1": 0.900523560209424,
+            "effectif": 94
+          }
+        },
+        "matrice": [
+          [
+            131,
+            11
+          ],
+          [
+            8,
+            86
+          ]
+        ]
+      },
+      "RandomForestClassifier": {
+        "accuracy": 0.9449152542372882,
+        "balanced_accuracy": 0.943437219059035,
+        "macro_f1": 0.942640267728607,
+        "roc_auc": 0.984492058735391,
+        "par_classe": {
+          "Non admis": {
+            "precision": 0.9574468085106383,
+            "rappel": 0.9507042253521126,
+            "f1": 0.9540636042402827,
+            "effectif": 142
+          },
+          "Admis": {
+            "precision": 0.9263157894736842,
+            "rappel": 0.9361702127659575,
+            "f1": 0.9312169312169312,
+            "effectif": 94
+          }
+        },
+        "matrice": [
+          [
+            135,
+            7
+          ],
+          [
+            6,
+            88
+          ]
+        ]
+      }
+    },
+    "regression": {
+      "DummyRegressor": {
+        "mae": 2.332564498920977,
+        "rmse": 2.9110016543240973,
+        "r2": -0.012610799630440317
+      },
+      "Ridge": {
+        "mae": 0.42228409202212375,
+        "rmse": 0.54025150487646,
+        "r2": 0.9651221567940209
+      },
+      "RandomForestRegressor": {
+        "mae": 0.4846801631485412,
+        "rmse": 0.616239918009007,
+        "r2": 0.9546207509750962
+      }
+    }
+  },
+  "effectifs": {
+    "semestres": {
+      "1": {
+        "inscriptions": 240,
+        "eligibles": 229,
+        "admis": 77,
+        "non_admis": 152
+      },
+      "2": {
+        "inscriptions": 240,
+        "eligibles": 236,
+        "admis": 87,
+        "non_admis": 149
+      },
+      "3": {
+        "inscriptions": 240,
+        "eligibles": 234,
+        "admis": 100,
+        "non_admis": 134
+      },
+      "4": {
+        "inscriptions": 240,
+        "eligibles": 236,
+        "admis": 94,
+        "non_admis": 142
+      },
+      "5": {
+        "inscriptions": 240,
+        "eligibles": 0,
+        "admis": 0,
+        "non_admis": 0
+      }
+    },
+    "developpement_s1_s3": 699,
+    "test_s4": 236,
+    "historique_eligible": 935,
+    "historiques_exclues": 25,
+    "etudiants_s4": 236,
+    "etudiants_s4_deja_vus": 236
+  },
+  "cc_manquants_inscriptions": {
+    "S1": 5,
+    "S2": 2,
+    "S3": 3,
+    "S4": 1,
+    "S5": 1
+  },
+  "previsions": {
+    "effectif": 240,
+    "Admis": 124,
+    "Non admis": 116
+  }
+}

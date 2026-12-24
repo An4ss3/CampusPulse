@@ -1,0 +1,40 @@
+relationship 23c02183-903d-5bdc-afd1-10203175eca0
+	fromColumn: 'Résultats semestriels'.EtudiantKey
+	toColumn: Étudiants.EtudiantKey
+
+relationship 01e5125e-c1d7-55cd-adde-53bb8d292c6f
+	fromColumn: 'Résultats semestriels'.FiliereKey
+	toColumn: Filières.FiliereKey
+
+relationship 14f8916f-14f2-5486-8ec4-b7bf2b5eafa5
+	fromColumn: 'Résultats semestriels'.PeriodeKey
+	toColumn: Périodes.PeriodeKey
+
+relationship 95753fcf-2602-5138-8f0e-c62e3c3e6637
+	fromColumn: 'Performance module'.EtudiantKey
+	toColumn: Étudiants.EtudiantKey
+
+relationship b6c07b40-b5aa-5ccd-b240-dcdebda29a63
+	fromColumn: 'Performance module'.FiliereKey
+	toColumn: Filières.FiliereKey
+
+relationship 47d144ed-975e-5bea-a6cd-ba877d2cdd2e
+	fromColumn: 'Performance module'.PeriodeKey
+	toColumn: Périodes.PeriodeKey
+
+relationship bafdf069-24a2-5f23-bb7c-de2da4b96a2e
+	fromColumn: 'Performance module'.ModuleKey
+	toColumn: Modules.ModuleKey
+
+relationship 27e40453-a510-5a9b-8fb7-4861f8273dae
+	fromColumn: Prévisions.EtudiantKey
+	toColumn: Étudiants.EtudiantKey
+
+relationship bdb99c7a-869d-5f77-aed3-c23127f88acc
+	fromColumn: Prévisions.FiliereKey
+	toColumn: Filières.FiliereKey
+
+relationship 98c30186-595c-59d4-a18c-6e69dd9a4fd5
+	fromColumn: Prévisions.PeriodeKey
+	toColumn: Périodes.PeriodeKey
+

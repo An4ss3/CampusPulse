@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_31_Pred_Empreinte_Export</name>
+    <description>SHA-256 natif de l'export CSV des predictions; publie PRED_CSV_SHA256.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>CSV_FILE</name><default_value>${Internal.Transformation.Filename.Directory}/../06_DataMining/predictions/sql/predictions_s5.csv</default_value><description>Export definitif des predictions S5 (mode SQL)</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Clé de rejeu des prédictions = empreinte SHA-256 du fichier exporté (et non la date d'exécution) : le même export n'est jamais chargé deux fois.</note><xloc>60</xloc><yloc>130</yloc><width>700</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire l'export CSV (octets)</from><to>Calculer SHA-256 de l'export</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer SHA-256 de l'export</from><to>Garder l'empreinte</to><enabled>Y</enabled></hop>
+    <hop><from>Garder l'empreinte</from><to>Publier PRED_CSV_SHA256</to><enabled>Y</enabled></hop>
+    <hop><from>Garder l'empreinte</from><to>Journaliser l'empreinte</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire l'export CSV (octets)</name><type>LoadFileInput</type><distribute>Y</distribute><copies>1</copies>
+    <include>N</include><include_field/><rownum>N</rownum><addresultfile>N</addresultfile><IsIgnoreEmptyFile>N</IsIgnoreEmptyFile><IsIgnoreMissingPath>N</IsIgnoreMissingPath><rownum_field/><encoding/><file><name>${CSV_FILE}</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders></file><fields><field><name>Contenu</name><element_type>content</element_type><type>Binary</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field></fields><limit>0</limit><IsInFields>N</IsInFields><DynamicFilenameField/><shortFileFieldName>NomFichier</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/><uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Calculer SHA-256 de l'export</name><type>CheckSum</type><distribute>Y</distribute><copies>1</copies>
+    <checksumtype>SHA-256</checksumtype><resultfieldName>Empreinte</resultfieldName><resultType>hexadecimal</resultType><compatibilityMode>N</compatibilityMode><oldChecksumBehaviour>N</oldChecksumBehaviour><fieldSeparatorString/><fields><field><name>Contenu</name></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Garder l'empreinte</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>Empreinte</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>NomFichier</name><rename></rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser l'empreinte</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>NomFichier</name></field><field><name>Empreinte</name></field></fields>
+    <GUI><xloc>680</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Publier PRED_CSV_SHA256</name><type>SetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><field_name>Empreinte</field_name><variable_name>PRED_CSV_SHA256</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>NomFichier</field_name><variable_name>PRED_CSV_NAME</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field></fields><use_formatting>Y</use_formatting>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

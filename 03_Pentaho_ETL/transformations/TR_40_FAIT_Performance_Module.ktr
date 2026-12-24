@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_40_FAIT_Performance_Module</name>
+    <description>Charge dw.FactPerformanceModule: 1 ligne par inscription x module du plan d'etudes.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>STG_BATCH_ID</name><default_value>0</default_value><description>BatchID du staging complet valide (P3.2) a lire</description></parameter>
+      <parameter><name>DW_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot DW RUNNING</description></parameter>
+      <parameter><name>WORK_DIR</name><default_value>${Internal.Transformation.Filename.Directory}/../work</default_value><description>Dossier des fichiers intermediaires</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Grain : inscription retenue x module du plan d'études (filière de l'étudiant, semestre de la période), jointure gauche (Stream lookup) sur les notes, l'assiduité et les examens nettoyés. Source absente -&gt; mesures NULL et qualité LIGNE_ABSENTE.</note><xloc>60</xloc><yloc>64.0</yloc><width>760</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+    <notepad><note>NoteFinaleModule = 0.30 x CC + 0.20 x TP + 0.50 x Examen, en BigNumber sans arrondi, uniquement pour une période clôturée et trois notes valides. S5 : QualiteExamen = NON_APPLICABLE, aucune note finale.</note><xloc>1460</xloc><yloc>383.0</yloc><width>640</width><heigth>45</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>225</backgroundcolorred><backgroundcolorgreen>245</backgroundcolorgreen><backgroundcolorblue>225</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+    <notepad><note>Insert/Update sur la clé UNIQUE (IDInscription, ModuleKey) : un rejeu ou une reprise met à jour sans dupliquer.</note><xloc>2460</xloc><yloc>383.0</yloc><width>520</width><heigth>35</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>240</backgroundcolorred><backgroundcolorgreen>240</backgroundcolorgreen><backgroundcolorblue>240</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Lire inscriptions retenues</from><to>Paramètres du lot DW</to><enabled>Y</enabled></hop>
+    <hop><from>Paramètres du lot DW</from><to>Trier par filière et semestre</to><enabled>Y</enabled></hop>
+    <hop><from>Lire modules du plan</from><to>Préparer le plan d'études</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer le plan d'études</from><to>Trier plan par filière et semestre</to><enabled>Y</enabled></hop>
+    <hop><from>Trier par filière et semestre</from><to>Générer inscription x module attendu</to><enabled>Y</enabled></hop>
+    <hop><from>Trier plan par filière et semestre</from><to>Générer inscription x module attendu</to><enabled>Y</enabled></hop>
+    <hop><from>Générer inscription x module attendu</from><to>Joindre les notes CC/TP</to><enabled>Y</enabled></hop>
+    <hop><from>Joindre les notes CC/TP</from><to>Joindre l'assiduité</to><enabled>Y</enabled></hop>
+    <hop><from>Joindre l'assiduité</from><to>Joindre l'examen final</to><enabled>Y</enabled></hop>
+    <hop><from>Lire notes retenues</from><to>Joindre les notes CC/TP</to><enabled>Y</enabled></hop>
+    <hop><from>Lire assiduité retenue</from><to>Joindre l'assiduité</to><enabled>Y</enabled></hop>
+    <hop><from>Lire examens retenus</from><to>Joindre l'examen final</to><enabled>Y</enabled></hop>
+    <hop><from>Joindre l'examen final</from><to>Calculer la note finale du module</to><enabled>Y</enabled></hop>
+    <hop><from>Ligne Notes_CC_TP absente ?</from><to>Préparer rejet F_LigneNote</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer la note finale du module</from><to>Ligne Notes_CC_TP absente ?</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer rejet F_LigneNote</from><to>Format RejectLog F_LigneNote</to><enabled>Y</enabled></hop>
+    <hop><from>Format RejectLog F_LigneNote</from><to>Écrire etl.RejectLog</to><enabled>Y</enabled></hop>
+    <hop><from>Ligne Assiduite absente ?</from><to>Préparer rejet F_LigneAssiduite</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer la note finale du module</from><to>Ligne Assiduite absente ?</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer rejet F_LigneAssiduite</from><to>Format RejectLog F_LigneAssiduite</to><enabled>Y</enabled></hop>
+    <hop><from>Format RejectLog F_LigneAssiduite</from><to>Écrire etl.RejectLog</to><enabled>Y</enabled></hop>
+    <hop><from>Ligne Examens_Finaux absente ?</from><to>Préparer rejet F_LigneExamen</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer la note finale du module</from><to>Ligne Examens_Finaux absente ?</to><enabled>Y</enabled></hop>
+    <hop><from>Préparer rejet F_LigneExamen</from><to>Format RejectLog F_LigneExamen</to><enabled>Y</enabled></hop>
+    <hop><from>Format RejectLog F_LigneExamen</from><to>Écrire etl.RejectLog</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer la note finale du module</from><to>Écrire performances pour l'agrégation</to><enabled>Y</enabled></hop>
+    <hop><from>Clé DimEtudiant</from><to>Clé DimFiliere</to><enabled>Y</enabled></hop>
+    <hop><from>Clé DimFiliere</from><to>Clé DimPeriode</to><enabled>Y</enabled></hop>
+    <hop><from>Clé DimPeriode</from><to>Clé DimModule</to><enabled>Y</enabled></hop>
+    <hop><from>Clé DimModule</from><to>Contrôler les clés substituts</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer la note finale du module</from><to>Clé DimEtudiant</to><enabled>Y</enabled></hop>
+    <hop><from>Clés substituts trouvées ?</from><to>Insérer / mettre à jour dw.FactPerformanceModule</to><enabled>Y</enabled></hop>
+    <hop><from>Clés substituts trouvées ?</from><to>Arrêter : clé substitut manquante</to><enabled>Y</enabled></hop>
+    <hop><from>Contrôler les clés substituts</from><to>Clés substituts trouvées ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Écrire etl.RejectLog</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>etl</schema><table>RejectLog</table><commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly><tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table><return_keys>N</return_keys><return_field/><fields><field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field><field><column_name>SourceName</column_name><stream_name>SourceName</stream_name></field><field><column_name>SourceFile</column_name><stream_name>SourceFile</stream_name></field><field><column_name>SourceRowNumber</column_name><stream_name>SourceRowNumber</stream_name></field><field><column_name>BusinessKey</column_name><stream_name>BusinessKey</stream_name></field><field><column_name>ColumnName</column_name><stream_name>ColumnName</stream_name></field><field><column_name>RawValue</column_name><stream_name>RawValue</stream_name></field><field><column_name>RuleCode</column_name><stream_name>RuleCode</stream_name></field><field><column_name>Action</column_name><stream_name>Action</stream_name></field><field><column_name>Description</column_name><stream_name>Description</stream_name></field></fields>
+    <GUI><xloc>1880</xloc><yloc>800</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire inscriptions retenues</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_inscriptions.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Paramètres du lot DW</name><type>GetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>DwBatchID</name><variable>${DW_BATCH_ID}</variable><type>Integer</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Trier par filière et semestre</name><type>SortRows</type><distribute>Y</distribute><copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory><prefix>cp</prefix><sort_size>1000000</sort_size><free_memory/><compress>N</compress><compress_variable/><unique_rows>N</unique_rows><fields><field><name>CodeFiliere</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field><field><name>CodeSemestre</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field></fields>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire modules du plan</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_modules.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>80</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Préparer le plan d'études</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>CodeModule</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>CodeFiliere</name><rename>ModFiliere</rename><length>-2</length><precision>-2</precision></field><field><name>CodeSemestre</name><rename>ModSemestre</rename><length>-2</length><precision>-2</precision></field><field><name>Coefficient</name><rename></rename><length>-2</length><precision>-2</precision></field><field><name>Credits</name><rename></rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>280</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Trier plan par filière et semestre</name><type>SortRows</type><distribute>Y</distribute><copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory><prefix>cp</prefix><sort_size>1000000</sort_size><free_memory/><compress>N</compress><compress_variable/><unique_rows>N</unique_rows><fields><field><name>ModFiliere</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field><field><name>ModSemestre</name><ascending>Y</ascending><case_sensitive>Y</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field></fields>
+    <GUI><xloc>480</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Générer inscription x module attendu</name><type>MergeJoin</type><distribute>Y</distribute><copies>1</copies>
+    <join_type>INNER</join_type><step1>Trier par filière et semestre</step1><step2>Trier plan par filière et semestre</step2><keys_1><key>CodeFiliere</key><key>CodeSemestre</key></keys_1><keys_2><key>ModFiliere</key><key>ModSemestre</key></keys_2>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire notes retenues</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_notes.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>880</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire assiduité retenue</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_assiduite.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>1080</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire examens retenus</name><type>CubeInput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_examens.ser</name></file><limit>0</limit><addfilenameresult>N</addfilenameresult>
+    <GUI><xloc>1280</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Joindre les notes CC/TP</name><type>StreamLookup</type><distribute>Y</distribute><copies>1</copies>
+    <from>Lire notes retenues</from><input_sorted>N</input_sorted><preserve_memory>Y</preserve_memory><sorted_list>N</sorted_list><integer_pair>N</integer_pair><lookup><key><name>IDInscription</name><field>IDInscription</field></key><key><name>CodeModule</name><field>CodeModule</field></key><value><name>IDNote</name><rename>IDNote</rename><default></default><type>String</type></value><value><name>NoteCC</name><rename>NoteCC</rename><default></default><type>BigNumber</type></value><value><name>QualiteCC</name><rename>QualiteCC</rename><default>LIGNE_ABSENTE</default><type>String</type></value><value><name>NoteTP</name><rename>NoteTP</rename><default></default><type>BigNumber</type></value><value><name>QualiteTP</name><rename>QualiteTP</rename><default>LIGNE_ABSENTE</default><type>String</type></value></lookup>
+    <GUI><xloc>880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Joindre l'assiduité</name><type>StreamLookup</type><distribute>Y</distribute><copies>1</copies>
+    <from>Lire assiduité retenue</from><input_sorted>N</input_sorted><preserve_memory>Y</preserve_memory><sorted_list>N</sorted_list><integer_pair>N</integer_pair><lookup><key><name>IDInscription</name><field>IDInscription</field></key><key><name>CodeModule</name><field>CodeModule</field></key><value><name>IDAssiduite</name><rename>IDAssiduite</rename><default></default><type>String</type></value><value><name>NbSeances</name><rename>NbSeances</rename><default></default><type>Integer</type></value><value><name>NbAbsences</name><rename>NbAbsences</rename><default></default><type>Integer</type></value><value><name>QualiteAssiduite</name><rename>QualiteAssiduite</rename><default>LIGNE_ABSENTE</default><type>String</type></value></lookup>
+    <GUI><xloc>1080</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Joindre l'examen final</name><type>StreamLookup</type><distribute>Y</distribute><copies>1</copies>
+    <from>Lire examens retenus</from><input_sorted>N</input_sorted><preserve_memory>Y</preserve_memory><sorted_list>N</sorted_list><integer_pair>N</integer_pair><lookup><key><name>IDInscription</name><field>IDInscription</field></key><key><name>CodeModule</name><field>CodeModule</field></key><value><name>IDExamen</name><rename>IDExamen</rename><default></default><type>String</type></value><value><name>NoteExamen</name><rename>NoteExamen</rename><default></default><type>BigNumber</type></value><value><name>QualiteExamen</name><rename>QualiteExamenSource</rename><default>LIGNE_ABSENTE</default><type>String</type></value></lookup>
+    <GUI><xloc>1280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Calculer la note finale du module</name><type>Janino</type><distribute>N</distribute><copies>1</copies>
+    <formula><field_name>InsCloturee</field_name><formula_string>Boolean.valueOf(IsCloturee.longValue() == 1)</formula_string><value_type>Boolean</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>QualiteExamen</field_name><formula_string>InsCloturee.booleanValue() ? QualiteExamenSource : "NON_APPLICABLE"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>NoteFinaleModule</field_name><formula_string>(InsCloturee.booleanValue() &amp;&amp; NoteCC != null &amp;&amp; NoteTP != null &amp;&amp; NoteExamen != null) ? new java.math.BigDecimal("0.30").multiply(NoteCC).add(new java.math.BigDecimal("0.20").multiply(NoteTP)).add(new java.math.BigDecimal("0.50").multiply(NoteExamen)) : null</formula_string><value_type>BigNumber</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>F_LigneNote</field_name><formula_string>IDNote == null ? "LIGNE_ATTENDUE_ABSENTE" : null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>F_LigneAssiduite</field_name><formula_string>IDAssiduite == null ? "LIGNE_ATTENDUE_ABSENTE" : null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>F_LigneExamen</field_name><formula_string>(InsCloturee.booleanValue() &amp;&amp; IDExamen == null) ? "LIGNE_ATTENDUE_ABSENTE" : null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>CleAttendue</field_name><formula_string>IDInscription + "|" + CodeModule</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ligne Notes_CC_TP absente ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Préparer rejet F_LigneNote</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>F_LigneNote</leftvalue><function>IS NOT NULL</function><rightvalue></rightvalue></condition></compare>
+    <GUI><xloc>680</xloc><yloc>800</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Préparer rejet F_LigneNote</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>R_BatchID</field_name><formula_string>DwBatchID</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceName</field_name><formula_string>"Notes_CC_TP"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceFile</field_name><formula_string>(String) null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceRowNumber</field_name><formula_string>(Long) null</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RuleCode</field_name><formula_string>F_LigneNote</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_BusinessKey</field_name><formula_string>(CleAttendue == null ? null : (CleAttendue).length() &gt; 100 ? (CleAttendue).substring(0, 100) : (CleAttendue))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_ColumnName</field_name><formula_string>("*" == null ? null : ("*").length() &gt; 60 ? ("*").substring(0, 60) : ("*"))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RawValue</field_name><formula_string>((String) null == null ? null : ((String) null).length() &gt; 500 ? ((String) null).substring(0, 500) : ((String) null))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Action</field_name><formula_string>("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "CONSERVER_AVEC_INDICATEUR" : null)</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Description</field_name><formula_string>(("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null) == null ? null : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).length() &gt; 500 ? (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).substring(0, 500) : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>680</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Format RejectLog F_LigneNote</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>R_BatchID</name><rename>BatchID</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceName</name><rename>SourceName</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceFile</name><rename>SourceFile</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceRowNumber</name><rename>SourceRowNumber</rename><length>-2</length><precision>-2</precision></field><field><name>R_BusinessKey</name><rename>BusinessKey</rename><length>-2</length><precision>-2</precision></field><field><name>R_ColumnName</name><rename>ColumnName</rename><length>-2</length><precision>-2</precision></field><field><name>R_RawValue</name><rename>RawValue</rename><length>-2</length><precision>-2</precision></field><field><name>R_RuleCode</name><rename>RuleCode</rename><length>-2</length><precision>-2</precision></field><field><name>R_Action</name><rename>Action</rename><length>-2</length><precision>-2</precision></field><field><name>R_Description</name><rename>Description</rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>880</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ligne Assiduite absente ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Préparer rejet F_LigneAssiduite</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>F_LigneAssiduite</leftvalue><function>IS NOT NULL</function><rightvalue></rightvalue></condition></compare>
+    <GUI><xloc>1080</xloc><yloc>800</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Préparer rejet F_LigneAssiduite</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>R_BatchID</field_name><formula_string>DwBatchID</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceName</field_name><formula_string>"Assiduite"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceFile</field_name><formula_string>(String) null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceRowNumber</field_name><formula_string>(Long) null</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RuleCode</field_name><formula_string>F_LigneAssiduite</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_BusinessKey</field_name><formula_string>(CleAttendue == null ? null : (CleAttendue).length() &gt; 100 ? (CleAttendue).substring(0, 100) : (CleAttendue))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_ColumnName</field_name><formula_string>("*" == null ? null : ("*").length() &gt; 60 ? ("*").substring(0, 60) : ("*"))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RawValue</field_name><formula_string>((String) null == null ? null : ((String) null).length() &gt; 500 ? ((String) null).substring(0, 500) : ((String) null))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Action</field_name><formula_string>("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "CONSERVER_AVEC_INDICATEUR" : null)</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Description</field_name><formula_string>(("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null) == null ? null : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).length() &gt; 500 ? (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).substring(0, 500) : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1080</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Format RejectLog F_LigneAssiduite</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>R_BatchID</name><rename>BatchID</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceName</name><rename>SourceName</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceFile</name><rename>SourceFile</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceRowNumber</name><rename>SourceRowNumber</rename><length>-2</length><precision>-2</precision></field><field><name>R_BusinessKey</name><rename>BusinessKey</rename><length>-2</length><precision>-2</precision></field><field><name>R_ColumnName</name><rename>ColumnName</rename><length>-2</length><precision>-2</precision></field><field><name>R_RawValue</name><rename>RawValue</rename><length>-2</length><precision>-2</precision></field><field><name>R_RuleCode</name><rename>RuleCode</rename><length>-2</length><precision>-2</precision></field><field><name>R_Action</name><rename>Action</rename><length>-2</length><precision>-2</precision></field><field><name>R_Description</name><rename>Description</rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>1280</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ligne Examens_Finaux absente ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Préparer rejet F_LigneExamen</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>F_LigneExamen</leftvalue><function>IS NOT NULL</function><rightvalue></rightvalue></condition></compare>
+    <GUI><xloc>1480</xloc><yloc>800</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Préparer rejet F_LigneExamen</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>R_BatchID</field_name><formula_string>DwBatchID</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceName</field_name><formula_string>"Examens_Finaux"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceFile</field_name><formula_string>(String) null</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_SourceRowNumber</field_name><formula_string>(Long) null</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RuleCode</field_name><formula_string>F_LigneExamen</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_BusinessKey</field_name><formula_string>(CleAttendue == null ? null : (CleAttendue).length() &gt; 100 ? (CleAttendue).substring(0, 100) : (CleAttendue))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_ColumnName</field_name><formula_string>("*" == null ? null : ("*").length() &gt; 60 ? ("*").substring(0, 60) : ("*"))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_RawValue</field_name><formula_string>((String) null == null ? null : ((String) null).length() &gt; 500 ? ((String) null).substring(0, 500) : ((String) null))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Action</field_name><formula_string>("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "CONSERVER_AVEC_INDICATEUR" : null)</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula><formula><field_name>R_Description</field_name><formula_string>(("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null) == null ? null : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).length() &gt; 500 ? (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)).substring(0, 500) : (("LIGNE_ATTENDUE_ABSENTE".equals(R_RuleCode) ? "Ligne attendue (inscription x module) absente de la source" : null)))</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>1480</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Format RejectLog F_LigneExamen</name><type>SelectValues</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><name>R_BatchID</name><rename>BatchID</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceName</name><rename>SourceName</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceFile</name><rename>SourceFile</rename><length>-2</length><precision>-2</precision></field><field><name>R_SourceRowNumber</name><rename>SourceRowNumber</rename><length>-2</length><precision>-2</precision></field><field><name>R_BusinessKey</name><rename>BusinessKey</rename><length>-2</length><precision>-2</precision></field><field><name>R_ColumnName</name><rename>ColumnName</rename><length>-2</length><precision>-2</precision></field><field><name>R_RawValue</name><rename>RawValue</rename><length>-2</length><precision>-2</precision></field><field><name>R_RuleCode</name><rename>RuleCode</rename><length>-2</length><precision>-2</precision></field><field><name>R_Action</name><rename>Action</rename><length>-2</length><precision>-2</precision></field><field><name>R_Description</name><rename>Description</rename><length>-2</length><precision>-2</precision></field><select_unspecified>N</select_unspecified></fields>
+    <GUI><xloc>1680</xloc><yloc>910</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Écrire performances pour l'agrégation</name><type>CubeOutput</type><distribute>Y</distribute><copies>1</copies>
+    <file><name>${WORK_DIR}/lot_${DW_BATCH_ID}_performance.ser</name><add_to_result_filenames>N</add_to_result_filenames><do_not_open_newfile_init>N</do_not_open_newfile_init></file>
+    <GUI><xloc>1680</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clé DimEtudiant</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>DimEtudiant</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>CodeEtudiant</name><field>CodeEtudiant</field><condition>=</condition><name2/></key><value><name>EtudiantKey</name><rename>EtudiantKey</rename><default/><type>Integer</type></value></lookup>
+    <GUI><xloc>1680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clé DimFiliere</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>DimFiliere</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>CodeFiliere</name><field>CodeFiliere</field><condition>=</condition><name2/></key><value><name>FiliereKey</name><rename>FiliereKey</rename><default/><type>Integer</type></value></lookup>
+    <GUI><xloc>1880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clé DimPeriode</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>DimPeriode</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>CodePeriode</name><field>CodePeriode</field><condition>=</condition><name2/></key><value><name>PeriodeKey</name><rename>PeriodeKey</rename><default/><type>Integer</type></value></lookup>
+    <GUI><xloc>2080</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clé DimModule</name><type>DBLookup</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><cache>Y</cache><cache_load_all>Y</cache_load_all><cache_size>0</cache_size><lookup><schema>dw</schema><table>DimModule</table><orderby/><fail_on_multiple>Y</fail_on_multiple><eat_row_on_failure>N</eat_row_on_failure><key><name>CodeModule</name><field>CodeModule</field><condition>=</condition><name2/></key><value><name>ModuleKey</name><rename>ModuleKey</rename><default/><type>Integer</type></value></lookup>
+    <GUI><xloc>2280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Contrôler les clés substituts</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>ClesOK</field_name><formula_string>(EtudiantKey != null &amp;&amp; FiliereKey != null &amp;&amp; PeriodeKey != null &amp;&amp; ModuleKey != null) ? "O" : "N"</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>2480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clés substituts trouvées ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Insérer / mettre à jour dw.FactPerformanceModule</send_true_to><send_false_to>Arrêter : clé substitut manquante</send_false_to><compare><condition><negated>N</negated><leftvalue>ClesOK</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>O</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>2680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Arrêter : clé substitut manquante</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Clé substitut introuvable pour une ligne de fait</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>2680</xloc><yloc>470</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Insérer / mettre à jour dw.FactPerformanceModule</name><type>InsertUpdate</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><commit>500</commit><update_bypassed>N</update_bypassed><lookup><schema>dw</schema><table>FactPerformanceModule</table><key><name>IDInscription</name><field>IDInscription</field><condition>=</condition><name2/></key><key><name>ModuleKey</name><field>ModuleKey</field><condition>=</condition><name2/></key><value><name>IDInscription</name><rename>IDInscription</rename><update>N</update></value><value><name>ModuleKey</name><rename>ModuleKey</rename><update>N</update></value><value><name>EtudiantKey</name><rename>EtudiantKey</rename><update>Y</update></value><value><name>FiliereKey</name><rename>FiliereKey</rename><update>Y</update></value><value><name>PeriodeKey</name><rename>PeriodeKey</rename><update>Y</update></value><value><name>IDNote</name><rename>IDNote</rename><update>Y</update></value><value><name>IDAssiduite</name><rename>IDAssiduite</rename><update>Y</update></value><value><name>IDExamen</name><rename>IDExamen</rename><update>Y</update></value><value><name>Coefficient</name><rename>Coefficient</rename><update>Y</update></value><value><name>Credits</name><rename>Credits</rename><update>Y</update></value><value><name>NoteCC</name><rename>NoteCC</rename><update>Y</update></value><value><name>NoteTP</name><rename>NoteTP</rename><update>Y</update></value><value><name>NoteExamen</name><rename>NoteExamen</rename><update>Y</update></value><value><name>QualiteCC</name><rename>QualiteCC</rename><update>Y</update></value><value><name>QualiteTP</name><rename>QualiteTP</rename><update>Y</update></value><value><name>QualiteExamen</name><rename>QualiteExamen</rename><update>Y</update></value><value><name>NoteFinaleModule</name><rename>NoteFinaleModule</rename><update>Y</update></value><value><name>NbSeances</name><rename>NbSeances</rename><update>Y</update></value><value><name>NbAbsences</name><rename>NbAbsences</rename><update>Y</update></value><value><name>QualiteAssiduite</name><rename>QualiteAssiduite</rename><update>Y</update></value><value><name>LoadBatchID</name><rename>DwBatchID</rename><update>Y</update></value></lookup>
+    <GUI><xloc>2880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

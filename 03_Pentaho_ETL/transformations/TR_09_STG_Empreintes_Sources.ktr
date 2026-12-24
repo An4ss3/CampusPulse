@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_09_STG_Empreintes_Sources</name>
+    <description>Calcule nativement le SHA-256 des huit classeurs sources et publie HASH_01..HASH_08.</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>SRC_DIR</name><default_value>${Internal.Transformation.Filename.Directory}/../../00_sources</default_value><description>Dossier des 8 sources</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>Présence et empreinte des huit sources : lecture binaire en lecture seule (Load file content), SHA-256 natif (Add a checksum), pivot en une ligne et publication des variables pour le contrôle de rejeu.</note><xloc>60</xloc><yloc>130</yloc><width>760</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>8 sources présentes ?</from><to>Publier HASH_01..HASH_08</to><enabled>Y</enabled></hop>
+    <hop><from>8 sources présentes ?</from><to>Arrêter : source manquante</to><enabled>Y</enabled></hop>
+    <hop><from>Lire les 8 classeurs (octets)</from><to>Calculer SHA-256</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer SHA-256</from><to>Nommer la variable</to><enabled>Y</enabled></hop>
+    <hop><from>Nommer la variable</from><to>Pivoter les 8 empreintes</to><enabled>Y</enabled></hop>
+    <hop><from>Pivoter les 8 empreintes</from><to>Vérifier les 8 empreintes</to><enabled>Y</enabled></hop>
+    <hop><from>Vérifier les 8 empreintes</from><to>8 sources présentes ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Lire les 8 classeurs (octets)</name><type>LoadFileInput</type><distribute>Y</distribute><copies>1</copies>
+    <include>N</include><include_field/><rownum>N</rownum><addresultfile>N</addresultfile><IsIgnoreEmptyFile>N</IsIgnoreEmptyFile><IsIgnoreMissingPath>N</IsIgnoreMissingPath><rownum_field/><encoding/><file><name>${SRC_DIR}/01_Filieres.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/02_Etudiants.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/03_Modules.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/04_Periodes.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/05_Inscriptions.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/06_Notes_CC_TP.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/07_Assiduite.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders><name>${SRC_DIR}/08_Examens_Finaux.xlsx</name><filemask/><exclude_filemask/><file_required>Y</file_required><include_subfolders>N</include_subfolders></file><fields><field><name>Contenu</name><element_type>content</element_type><type>Binary</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field></fields><limit>0</limit><IsInFields>N</IsInFields><DynamicFilenameField/><shortFileFieldName>NomFichier</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/><uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Calculer SHA-256</name><type>CheckSum</type><distribute>Y</distribute><copies>1</copies>
+    <checksumtype>SHA-256</checksumtype><resultfieldName>Empreinte</resultfieldName><resultType>hexadecimal</resultType><compatibilityMode>N</compatibilityMode><oldChecksumBehaviour>N</oldChecksumBehaviour><fieldSeparatorString/><fields><field><name>Contenu</name></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Nommer la variable</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>Cle</field_name><formula_string>"HASH_" + NomFichier.substring(0, 2)</formula_string><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Pivoter les 8 empreintes</name><type>Denormaliser</type><distribute>Y</distribute><copies>1</copies>
+    <key_field>Cle</key_field><group></group><fields><field><field_name>Empreinte</field_name><key_value>HASH_01</key_value><target_name>HASH_01</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_02</key_value><target_name>HASH_02</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_03</key_value><target_name>HASH_03</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_04</key_value><target_name>HASH_04</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_05</key_value><target_name>HASH_05</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_06</key_value><target_name>HASH_06</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_07</key_value><target_name>HASH_07</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field><field><field_name>Empreinte</field_name><key_value>HASH_08</key_value><target_name>HASH_08</target_name><target_type>String</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field></fields>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Vérifier les 8 empreintes</name><type>Janino</type><distribute>Y</distribute><copies>1</copies>
+    <formula><field_name>NbEmpreintes</field_name><formula_string>Long.valueOf((HASH_01 != null &amp;&amp; HASH_01.length() == 64 ? 1 : 0) + (HASH_02 != null &amp;&amp; HASH_02.length() == 64 ? 1 : 0) + (HASH_03 != null &amp;&amp; HASH_03.length() == 64 ? 1 : 0) + (HASH_04 != null &amp;&amp; HASH_04.length() == 64 ? 1 : 0) + (HASH_05 != null &amp;&amp; HASH_05.length() == 64 ? 1 : 0) + (HASH_06 != null &amp;&amp; HASH_06.length() == 64 ? 1 : 0) + (HASH_07 != null &amp;&amp; HASH_07.length() == 64 ? 1 : 0) + (HASH_08 != null &amp;&amp; HASH_08.length() == 64 ? 1 : 0))</formula_string><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision><replace_field/></formula>
+    <GUI><xloc>880</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>8 sources présentes ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Publier HASH_01..HASH_08</send_true_to><send_false_to>Arrêter : source manquante</send_false_to><compare><condition><negated>N</negated><leftvalue>NbEmpreintes</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>Integer</type><text>8</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>1080</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Publier HASH_01..HASH_08</name><type>SetVariable</type><distribute>Y</distribute><copies>1</copies>
+    <fields><field><field_name>HASH_01</field_name><variable_name>HASH_01</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_02</field_name><variable_name>HASH_02</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_03</field_name><variable_name>HASH_03</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_04</field_name><variable_name>HASH_04</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_05</field_name><variable_name>HASH_05</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_06</field_name><variable_name>HASH_06</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_07</field_name><variable_name>HASH_07</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field><field><field_name>HASH_08</field_name><variable_name>HASH_08</variable_name><variable_type>ROOT_JOB</variable_type><default_value/></field></fields><use_formatting>Y</use_formatting>
+    <GUI><xloc>1280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Arrêter : source manquante</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Les huit sources Excel ne sont pas toutes présentes</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>1080</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

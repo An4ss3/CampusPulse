@@ -1,0 +1,23 @@
+﻿Code;Famille;Controle;Attendu;Reel;Statut;Detail
+I01;S5;Inscriptions S5 valides dans le DW (sans resultat final);240;240;PASS;
+I02;Predictions;Predictions courantes;240;240;PASS;
+I03;Predictions;Une prediction courante par inscription;0;0;PASS;
+I04;Predictions;Inscriptions historiques predites;0;0;PASS;
+I05;Predictions;Predictions orphelines (inscription, etudiant, filiere ou periode);0;0;PASS;
+I06;Predictions;Classes invalides;0;0;PASS;
+I07;Predictions;"Probabilites ou scores invalides (NULL, hors [0;1], score != P(classe))";0;0;PASS;
+I08;Predictions;"Moyennes predites NULL ou hors [0;20]";0;0;PASS;
+I09;CSV-DW;Correspondance CSV / DW ligne a ligne (240 lignes, toutes colonnes);240/0;240/0;PASS;[]
+I10;CSV-DW;Classes et versions identiques (CSV, DW, resultats.json);{'Admis': 124, 'Non admis': 116} 1.0.0;{'Admis': 124, 'Non admis': 116} [('RandomForestClassifier+Ridge', '1.0.0')];PASS;
+I11;Vues;"vw_Predictions = FactPrediction ; vw_Predictions_Courantes = plus recente par inscription ; courantes = export charge";True;True;PASS;
+I12;Historique;Resultats historiques et dimensions inchanges depuis la validation B1 (checksums);True;True;PASS;empreinte B1 du lot 9
+I13;Rejeu;Rejeu du meme export : lot SKIPPED, FactPrediction identique (lignes, checksum), aucun nouveau lot;True;True;PASS;empreinte du 2026-12-23T19:40:57
+I14;Rejeu;"Un seul lot PREDICTIONS SUCCESS pour cet export ; aucun doublon de grain";1/0;1/0;PASS;
+I15;Rejeu;Versions legitimes conservees : cle UNIQUE (IDInscription, ModelVersion, PredictionRunID);['IDInscription', 'ModelVersion', 'PredictionRunID'];['IDInscription', 'ModelVersion', 'PredictionRunID'];PASS;
+I16;Pentaho;Controles Pentaho PR01-PR15 du lot 10 tous PASS;15;15;PASS;
+I17;Pentaho;Export corrompu refuse en bloc (tout ou rien), rejets traces, aucune ligne chargee;True;True;PASS;lot 11 FAILED, Kitchen exit 1, rejets 6 (PRED_CLASSE_INVALIDE, PRED_DOUBLON, PRED_HORS_S5, PRED_MOYENNE_HORS_BORNES, PRED_PROBABILITE_INVALIDE, PRED_SCORE_DEFINITION), FactPrediction 240 -> 240 lignes
+I18;ML;Controle independant du CSV (probabilites, classes et moyennes recalculees par les modeles);True;True;PASS;
+I19;ML;Rapprochement DW / simulation locale avant entrainement;conforme, 0 ecart;conforme, 0 ecart;PASS;
+I20;Non-regression;Suite B1 (run_validation.py) sans echec;0 FAIL;55 PASS / 0 FAIL / 0 non executes;PASS;
+I21;Non-regression;Tests pytest du projet (audit, schema SQL, data mining);0 failed;57 passed, 1 skipped in 14.18s;PASS;
+I22;Rapports;Rapports Pentaho R01/R02 sur le DW reel (05_Pentaho_Reporting\exports\20261223-195233-855);0 FAIL;16 PASS / 0 FAIL;PASS;

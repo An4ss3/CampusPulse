@@ -1,0 +1,10 @@
+axe,groupe,effectif,non_admis,rappel_non_admis,accuracy,mae
+CodeFiliere,ENER,60,31,1.000000,0.966667,0.389347
+CodeFiliere,INDUS,59,41,0.951220,0.949153,0.426776
+CodeFiliere,INFO,59,38,0.894737,0.915254,0.394292
+CodeFiliere,LOG,58,32,0.968750,0.948276,0.480262
+TypeBac,Sciences mathématiques,73,45,0.911111,0.904110,0.486757
+TypeBac,Sciences physiques,85,53,0.981132,0.976471,0.394795
+TypeBac,Sciences techniques,48,29,0.931034,0.937500,0.404018
+TypeBac,Sciences économiques,30,15,1.000000,0.966667,0.372510
+EtudiantVuEnDeveloppement,True,236,142,0.950704,0.944915,0.422284

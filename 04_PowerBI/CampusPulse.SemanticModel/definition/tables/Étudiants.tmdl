@@ -1,0 +1,50 @@
+table Étudiants
+	lineageTag: dbbf3ded-c934-537c-8755-f4a0886e3591
+
+	column EtudiantKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 992129b5-1a83-5ca5-91eb-bf97b006895a
+		summarizeBy: none
+		sourceColumn: EtudiantKey
+
+	column 'Code étudiant'
+		dataType: string
+		lineageTag: 37e1db66-591b-5952-bee6-af06abb32037
+		summarizeBy: none
+		sourceColumn: CodeEtudiant
+
+	column Ville
+		dataType: string
+		lineageTag: 7d04993a-645e-5b84-843c-e8fdb2589b22
+		summarizeBy: none
+		sourceColumn: Ville
+
+	column 'Type de bac'
+		dataType: string
+		lineageTag: 78be7241-f753-5555-b1b0-cb91218f5c4c
+		summarizeBy: none
+		sourceColumn: TypeBac
+
+	column 'Date d’entrée'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 66708f4e-6255-5f17-8970-b3109162feea
+		summarizeBy: none
+		sourceColumn: DateEntree
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Étudiants = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "DimEtudiant"]}[Data],
+				    Projection = Table.SelectColumns(RelationsDW, {"EtudiantKey", "CodeEtudiant", "Ville", "TypeBac", "DateEntree"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

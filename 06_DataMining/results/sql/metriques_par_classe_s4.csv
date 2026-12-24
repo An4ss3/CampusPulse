@@ -1,0 +1,9 @@
+modele,classe,precision,rappel,f1,effectif
+DummyClassifier,Non admis,0.601695,1.000000,0.751323,142
+DummyClassifier,Admis,0.000000,0.000000,0.000000,94
+LogisticRegression,Non admis,0.942857,0.929577,0.936170,142
+LogisticRegression,Admis,0.895833,0.914894,0.905263,94
+DecisionTreeClassifier,Non admis,0.942446,0.922535,0.932384,142
+DecisionTreeClassifier,Admis,0.886598,0.914894,0.900524,94
+RandomForestClassifier,Non admis,0.957447,0.950704,0.954064,142
+RandomForestClassifier,Admis,0.926316,0.936170,0.931217,94

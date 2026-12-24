@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2110" height="1000" viewBox="0 0 2110 1000" font-family="Arial, Helvetica, sans-serif">
+<rect width="2110" height="1000" fill="white"/>
+<text x="30" y="34" font-size="22" font-weight="bold" fill="#222">CampusPulse - architecture overview (components actually used)</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<line x1="370.0" y1="166.3" x2="450.0" y2="170.8" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="410" y="165" font-size="11" fill="#333" text-anchor="middle">read</text>
+<line x1="880.0" y1="183.0" x2="1040.0" y2="183.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="960" y="179" font-size="11" fill="#333" text-anchor="middle">JDBC: stg, dw, etl</text>
+<line x1="1450.0" y1="168.1" x2="1620.0" y2="155.7" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1535" y="158" font-size="11" fill="#333" text-anchor="middle">Import</text>
+<line x1="1450.0" y1="227.1" x2="1620.0" y2="263.7" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1535" y="241" font-size="11" fill="#333" text-anchor="middle">JDBC</text>
+<line x1="1353.5" y1="256.0" x2="1745.8" y2="520.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1550" y="384" font-size="11" fill="#333" text-anchor="middle">ODBC</text>
+<line x1="1835.0" y1="640.0" x2="1835.0" y2="760.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1620.0" y1="811.7" x2="1450.0" y2="815.5" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1535" y="810" font-size="11" fill="#333" text-anchor="middle">read by Pentaho</text>
+<line x1="1245.0" y1="760.0" x2="1245.0" y2="256.0" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1245" y="504" font-size="11" fill="#333" text-anchor="middle">dw.FactPrediction</text>
+<line x1="665.0" y1="520.0" x2="665.0" y2="256.0" stroke="#444" stroke-width="1.6" stroke-dasharray="6,5" marker-end="url(#a)"/>
+<text x="665" y="384" font-size="11" fill="#333" text-anchor="middle">launches</text>
+<rect x="40" y="110" width="330" height="94" rx="6" fill="#E4F5E1" stroke="#333" stroke-width="1.2"/>
+<rect x="40" y="110" width="330" height="34" rx="6" fill="#3C8D40"/>
+<text x="205.0" y="132" font-size="15" font-weight="bold" fill="white" text-anchor="middle">8 Excel workbooks (00_sources)</text>
+<text x="50" y="160" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">independent sources, never modified</text>
+<text x="50" y="186" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">SHA-256 checked before every batch</text>
+<rect x="450" y="110" width="430" height="146" rx="6" fill="#F1E3FF" stroke="#333" stroke-width="1.2"/>
+<rect x="450" y="110" width="430" height="34" rx="6" fill="#7A3FB0"/>
+<text x="665.0" y="132" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Pentaho Data Integration 9.4.0.0-343</text>
+<text x="460" y="160" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Kitchen: JB_99 runs JB_00 (JB_10 inside) and JB_20</text>
+<text x="460" y="186" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">33 transformations (.ktr), 4 jobs (.kjb)</text>
+<text x="460" y="212" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Excel &gt; staging &gt; cleaning &gt; dimensions &gt; facts</text>
+<text x="460" y="238" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">JDBC mssql-jdbc 13.6, Windows authentication</text>
+<rect x="1040" y="110" width="410" height="146" rx="6" fill="#E6E6E6" stroke="#333" stroke-width="1.2"/>
+<rect x="1040" y="110" width="410" height="34" rx="6" fill="#666666"/>
+<text x="1245.0" y="132" font-size="15" font-weight="bold" fill="white" text-anchor="middle">SQL Server 2025 - CampusPulseDW</text>
+<text x="1050" y="160" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">stg: 8 staging tables (per BatchID)</text>
+<text x="1050" y="186" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">dw: 4 dimensions, 3 facts (IDENTITY keys)</text>
+<text x="1050" y="212" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">etl: batches, file log, rejects, controls</text>
+<text x="1050" y="238" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">9 read views (dw.vw_*)</text>
+<rect x="1620" y="80" width="430" height="120" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="1620" y="80" width="430" height="34" rx="6" fill="#2F6DB5"/>
+<text x="1835.0" y="102" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Power BI Desktop 2.160 (PBIP, TMDL, PBIR)</text>
+<text x="1630" y="130" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Import model: 7 tables, 10 relationships</text>
+<text x="1630" y="156" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">2 hierarchies, 28 DAX measures</text>
+<text x="1630" y="182" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">3 pages, 44 visuals, 7 slicers</text>
+<rect x="1620" y="250" width="430" height="120" rx="6" fill="#DCEBFF" stroke="#333" stroke-width="1.2"/>
+<rect x="1620" y="250" width="430" height="34" rx="6" fill="#2F6DB5"/>
+<text x="1835.0" y="272" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Pentaho Report Designer 9.4</text>
+<text x="1630" y="300" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">R01_Performance_Academique.prpt</text>
+<text x="1630" y="326" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">R02_Modules_Assiduite.prpt</text>
+<text x="1630" y="352" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">PDF export from the warehouse (JDBC)</text>
+<rect x="1620" y="520" width="430" height="120" rx="6" fill="#F1E3FF" stroke="#333" stroke-width="1.2"/>
+<rect x="1620" y="520" width="430" height="34" rx="6" fill="#7A3FB0"/>
+<text x="1835.0" y="542" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Python 3.13 - 06_DataMining</text>
+<text x="1630" y="570" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">reads vw_ML_* views (pyodbc, ODBC 18)</text>
+<text x="1630" y="596" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">scikit-learn: Random Forest + Ridge</text>
+<text x="1630" y="622" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">warehouse vs local simulation check</text>
+<rect x="1620" y="760" width="430" height="94" rx="6" fill="#E4F5E1" stroke="#333" stroke-width="1.2"/>
+<rect x="1620" y="760" width="430" height="34" rx="6" fill="#3C8D40"/>
+<text x="1835.0" y="782" font-size="15" font-weight="bold" fill="white" text-anchor="middle">predictions_s5.csv (240 rows)</text>
+<text x="1630" y="810" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">run id, model name and version, date</text>
+<text x="1630" y="836" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">class, probability, score, predicted average</text>
+<rect x="1040" y="760" width="410" height="120" rx="6" fill="#F1E3FF" stroke="#333" stroke-width="1.2"/>
+<rect x="1040" y="760" width="410" height="34" rx="6" fill="#7A3FB0"/>
+<text x="1245.0" y="782" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Pentaho integration JB_20</text>
+<text x="1050" y="810" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">TR_31 SHA-256 of the export</text>
+<text x="1050" y="836" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">TR_32 PREDICTIONS batch, TR_30 validate + load</text>
+<text x="1050" y="862" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">TR_33 controls PR01 to PR15</text>
+<rect x="450" y="520" width="430" height="146" rx="6" fill="#E4F5E1" stroke="#333" stroke-width="1.2"/>
+<rect x="450" y="520" width="430" height="34" rx="6" fill="#3C8D40"/>
+<text x="665.0" y="542" font-size="15" font-weight="bold" fill="white" text-anchor="middle">PowerShell launchers</text>
+<text x="460" y="570" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Run-CampusPulse.ps1 (full chain)</text>
+<text x="460" y="596" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Run-ETL.ps1, Run-Staging.ps1</text>
+<text x="460" y="622" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">Run-Pan.bat, Run-Kitchen.bat (Java 11)</text>
+<text x="460" y="648" font-size="12.5" font-weight="normal" fill="#111" xml:space="preserve">05_Pentaho_Reporting/Run-Reports.ps1</text>
+<text x="30" y="960" font-size="12" fill="#333">Solid arrows: data flow. Dashed arrow: orchestration. Business rows reach the warehouse only through Pentaho steps (no Python or external SQL inserts).</text>
+</svg>

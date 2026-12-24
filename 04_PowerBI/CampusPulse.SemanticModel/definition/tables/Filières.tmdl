@@ -1,0 +1,52 @@
+table Filières
+	lineageTag: ee4c6a6f-30b2-5c46-9c86-4c9e7239870b
+
+	column FiliereKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 201089c3-7be9-5a07-9860-34c2239de0a3
+		summarizeBy: none
+		sourceColumn: FiliereKey
+
+	column 'Code filière'
+		dataType: string
+		lineageTag: cc628127-32bd-5222-b21b-86153a7c0c80
+		summarizeBy: none
+		sourceColumn: CodeFiliere
+
+	column Filière
+		dataType: string
+		lineageTag: e4f1ca7c-b195-5aaa-aff6-572e9864d8e9
+		summarizeBy: none
+		sourceColumn: NomFiliere
+
+	column Département
+		dataType: string
+		lineageTag: eddd62a5-88e8-5187-b997-ddfa06b36253
+		summarizeBy: none
+		sourceColumn: Departement
+
+	hierarchy 'Organisation académique'
+		lineageTag: 27abe9d9-eac1-57d2-a3e5-ab7d6b19fcef
+
+		level Département
+			lineageTag: 7c9244bf-d599-5ba6-8116-502eb7088149
+			column: Département
+
+		level Filière
+			lineageTag: 3a0dca49-4d9d-5708-bed5-c4463e337dbb
+			column: Filière
+
+	partition Filières = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "DimFiliere"]}[Data],
+				    Projection = Table.SelectColumns(RelationsDW, {"FiliereKey", "CodeFiliere", "NomFiliere", "Departement"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

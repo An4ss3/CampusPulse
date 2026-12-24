@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_33_Pred_Controles</name>
+    <description>Controles de reintegration des predictions (etl.QualityControl).</description>
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter><name>PRED_BATCH_ID</name><default_value>0</default_value><description>BatchID du lot PREDICTIONS RUNNING</description></parameter>
+      <parameter><name>CTRL_MODE</name><default_value>LOAD</default_value><description>LOAD: ecrit etl.QualityControl ; VERIFY: rejeu, lecture seule</description></parameter>
+    </parameters>
+  </info>
+  <connection>
+    <name>CampusPulseDW Windows JDBC</name><type>GENERIC</type><access>Native</access>
+    <username/><password/>
+    <attributes>
+      <attribute><code>CUSTOM_DRIVER_CLASS</code><attribute>com.microsoft.sqlserver.jdbc.SQLServerDriver</attribute></attribute>
+      <attribute><code>CUSTOM_URL</code><attribute>jdbc:sqlserver://localhost:1433;databaseName=CampusPulseDW;encrypt=true;trustServerCertificate=true;integratedSecurity=true;authenticationScheme=NativeAuthentication</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+    <notepad><note>PR12 compare l'empreinte des faits historiques prise à l'ouverture du lot avec l'empreinte après chargement. PR12 n'a de sens qu'en mode LOAD (lot RUNNING).</note><xloc>60</xloc><yloc>108.0</yloc><width>760</width><heigth>40</heigth><fontname>Arial</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic><fontcolorred>0</fontcolorred><fontcolorgreen>0</fontcolorgreen><fontcolorblue>0</fontcolorblue><backgroundcolorred>220</backgroundcolorred><backgroundcolorgreen>235</backgroundcolorgreen><backgroundcolorblue>255</backgroundcolorblue><bordercolorred>120</bordercolorred><bordercolorgreen>120</bordercolorgreen><bordercolorblue>120</bordercolorblue><drawshadow>Y</drawshadow></notepad>
+  </notepads>
+  <order>
+    <hop><from>Mode chargement ?</from><to>Écrire etl.QualityControl</to><enabled>Y</enabled></hop>
+    <hop><from>Mode chargement ?</from><to>Rejeu : lecture seule</to><enabled>Y</enabled></hop>
+    <hop><from>Contrôle en échec (rejeu) ?</from><to>Arrêter : prédictions incohérentes</to><enabled>Y</enabled></hop>
+    <hop><from>Calculer les contrôles PR01-PR15</from><to>Lire le mode</to><enabled>Y</enabled></hop>
+    <hop><from>Lire le mode</from><to>Journaliser les contrôles</to><enabled>Y</enabled></hop>
+    <hop><from>Lire le mode</from><to>Mode chargement ?</to><enabled>Y</enabled></hop>
+    <hop><from>Rejeu : lecture seule</from><to>Contrôle en échec (rejeu) ?</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Calculer les contrôles PR01-PR15</name><type>TableInput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection>
+    <sql><![CDATA[
+SET NOCOUNT ON;
+DECLARE @b int = ${PRED_BATCH_ID};
+DECLARE @run nvarchar(40) = (SELECT MAX(PredictionRunID) FROM dw.FactPrediction WHERE LoadBatchID=@b);
+DECLARE @msg nvarchar(1000) = (SELECT Message FROM etl.BatchExecution WHERE BatchID=@b);
+DECLARE @histo varchar(40) = CONCAT((SELECT CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM dw.FactResultatSemestre), '/',
+                                   (SELECT CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM dw.FactPerformanceModule));
+DECLARE @s5 int = (SELECT COUNT(*) FROM dw.FactResultatSemestre r JOIN dw.DimPeriode p ON p.PeriodeKey=r.PeriodeKey WHERE p.Statut=N'En_cours');
+WITH c(Code, Name, Expected, Actual) AS (SELECT * FROM (VALUES
+ ('PR01_LIGNES_LOT', 'Predictions du lot = inscriptions S5', @s5, (SELECT COUNT(*) FROM dw.FactPrediction WHERE PredictionRunID=@run)),
+ ('PR02_UN_RUN', 'Un seul RunID dans le lot', 1, (SELECT COUNT(DISTINCT PredictionRunID) FROM dw.FactPrediction WHERE PredictionRunID=@run)),
+ ('PR03_COURANTES', 'Predictions courantes = 240', 240, (SELECT COUNT(*) FROM dw.vw_Predictions_Courantes)),
+ ('PR04_UNE_PAR_INSCRIPTION', 'Une prediction courante par inscription', 0, (SELECT COUNT(*) - COUNT(DISTINCT IDInscription) FROM dw.vw_Predictions_Courantes)),
+ ('PR05_COURANTES_RUN', 'Predictions courantes issues du run charge', 240, (SELECT COUNT(*) FROM dw.vw_Predictions_Courantes WHERE PredictionRunID=@run)),
+ ('PR06_HISTORIQUE_PREDIT', 'Inscriptions historiques predites', 0, (SELECT COUNT(*) FROM dw.FactPrediction x JOIN dw.DimPeriode p ON p.PeriodeKey=x.PeriodeKey WHERE p.IsCloturee=1)),
+ ('PR07_ORPHELINS', 'Predictions orphelines (inscription ou cle)', 0, (SELECT COUNT(*) FROM dw.FactPrediction x WHERE NOT EXISTS (SELECT 1 FROM dw.FactResultatSemestre r WHERE r.IDInscription=x.IDInscription AND r.EtudiantKey=x.EtudiantKey AND r.FiliereKey=x.FiliereKey AND r.PeriodeKey=x.PeriodeKey))),
+ ('PR08_CLASSES', 'Classes invalides', 0, (SELECT COUNT(*) FROM dw.FactPrediction WHERE ClassePredite NOT IN (N'Admis', N'Non admis'))),
+ ('PR09_SCORES', 'Probabilites ou scores invalides', 0, (SELECT COUNT(*) FROM dw.FactPrediction WHERE ProbabiliteAdmis IS NULL OR ScoreConfiance IS NULL OR ProbabiliteAdmis NOT BETWEEN 0 AND 1 OR ScoreConfiance NOT BETWEEN 0 AND 1)),
+ ('PR10_SCORE_DEFINITION', 'ScoreConfiance different de P(classe predite)', 0, (SELECT COUNT(*) FROM dw.FactPrediction WHERE ABS(ScoreConfiance - CASE WHEN ClassePredite=N'Admis' THEN ProbabiliteAdmis ELSE 1 - ProbabiliteAdmis END) > 0.0000015)),
+ ('PR11_MOYENNE', 'Moyennes predites NULL ou hors [0;20]', 0, (SELECT COUNT(*) FROM dw.FactPrediction WHERE MoyennePredite IS NULL OR MoyennePredite NOT BETWEEN 0 AND 20)),
+ ('PR12_HISTO_INCHANGE', 'Faits historiques inchanges par la reintegration', 1, CASE WHEN @msg LIKE '%HISTO_CHECKSUM=' + @histo + ';%' THEN 1 ELSE 0 END),
+ ('PR13_REJETS', 'Rejets de l''export', 0, (SELECT COUNT(*) FROM etl.RejectLog WHERE BatchID=@b)),
+ ('PR14_DOUBLONS_GRAIN', 'Doublons (IDInscription, ModelVersion, PredictionRunID)', 0, (SELECT COUNT(*) - COUNT(DISTINCT CONCAT(IDInscription,'|',ModelVersion,'|',PredictionRunID)) FROM dw.FactPrediction)),
+ ('PR15_VUES', 'vw_Predictions = FactPrediction', (SELECT COUNT(*) FROM dw.FactPrediction), (SELECT COUNT(*) FROM dw.vw_Predictions))
+) v(a,b,c,d))
+SELECT @b AS BatchID, CAST(Code AS nvarchar(60)) AS ControlCode, CAST(Name AS nvarchar(200)) AS ControlName,
+       CAST(N'dw.FactPrediction' AS nvarchar(128)) AS TargetTable, CAST(Expected AS decimal(18,4)) AS ExpectedValue,
+       CAST(Actual AS decimal(18,4)) AS ActualValue, CAST(CASE WHEN Expected=Actual THEN 'PASS' ELSE 'FAIL' END AS nvarchar(10)) AS Status,
+       CAST(CONCAT('RUN=', @run) AS nvarchar(1000)) AS Details,
+       CAST(CONCAT('CTRL=', Code, '|', CASE WHEN Expected=Actual THEN 'PASS' ELSE 'FAIL' END, '|', Expected, '|', Actual) AS nvarchar(300)) AS Trace
+FROM c;
+]]></sql>
+    <limit>0</limit><lookup></lookup><execute_each_row>N</execute_each_row><variables_active>Y</variables_active><lazy_conversion_active>N</lazy_conversion_active>
+    <GUI><xloc>80</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lire le mode</name><type>GetVariable</type><distribute>N</distribute><copies>1</copies>
+    <fields><field><name>Mode</name><variable>${CTRL_MODE}</variable><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field></fields>
+    <GUI><xloc>280</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Journaliser les contrôles</name><type>WriteToLog</type><distribute>Y</distribute><copies>1</copies>
+    <loglevel>log_level_basic</loglevel><displayHeader>N</displayHeader><limitRows>N</limitRows><limitRowsNumber>0</limitRowsNumber><logmessage/><fields><field><name>Trace</name></field></fields>
+    <GUI><xloc>480</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Mode chargement ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Écrire etl.QualityControl</send_true_to><send_false_to>Rejeu : lecture seule</send_false_to><compare><condition><negated>N</negated><leftvalue>Mode</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>LOAD</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>480</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Écrire etl.QualityControl</name><type>TableOutput</type><distribute>Y</distribute><copies>1</copies>
+    <connection>CampusPulseDW Windows JDBC</connection><schema>etl</schema><table>QualityControl</table><commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch><specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly><tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table><return_keys>N</return_keys><return_field/><fields><field><column_name>BatchID</column_name><stream_name>BatchID</stream_name></field><field><column_name>ControlCode</column_name><stream_name>ControlCode</stream_name></field><field><column_name>ControlName</column_name><stream_name>ControlName</stream_name></field><field><column_name>TargetTable</column_name><stream_name>TargetTable</stream_name></field><field><column_name>ExpectedValue</column_name><stream_name>ExpectedValue</stream_name></field><field><column_name>ActualValue</column_name><stream_name>ActualValue</stream_name></field><field><column_name>Status</column_name><stream_name>Status</stream_name></field><field><column_name>Details</column_name><stream_name>Details</stream_name></field></fields>
+    <GUI><xloc>680</xloc><yloc>250</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rejeu : lecture seule</name><type>Dummy</type><distribute>Y</distribute><copies>1</copies>
+
+    <GUI><xloc>680</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Contrôle en échec (rejeu) ?</name><type>FilterRows</type><distribute>Y</distribute><copies>1</copies>
+    <send_true_to>Arrêter : prédictions incohérentes</send_true_to><send_false_to></send_false_to><compare><condition><negated>N</negated><leftvalue>Status</leftvalue><function>=</function><rightvalue></rightvalue><value><name>constant</name><type>String</type><text>FAIL</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <GUI><xloc>880</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Arrêter : prédictions incohérentes</name><type>Abort</type><distribute>Y</distribute><copies>1</copies>
+    <row_threshold>0</row_threshold><message>Controle des predictions en echec lors du rejeu</message><always_log_rows>Y</always_log_rows><abort_option>ABORT_WITH_ERROR</abort_option>
+    <GUI><xloc>1080</xloc><yloc>140</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

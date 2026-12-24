@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 575.39025524247484,
+            "y": 202.94601204063088
+          },
+          "nodeIndex": "Performance module",
+          "nodeLineageTag": "e8a7f11a-f375-575a-866b-f89caab20102",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 719.73995436192331,
+            "y": 601.79338906878911
+          },
+          "nodeIndex": "Étudiants",
+          "nodeLineageTag": "dbbf3ded-c934-537c-8755-f4a0886e3591",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 556.35141409193307
+          },
+          "nodeIndex": "Filières",
+          "nodeLineageTag": "ee4c6a6f-30b2-5c46-9c86-4c9e7239870b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 523.24654367899109,
+            "y": -50
+          },
+          "nodeIndex": "Modules",
+          "nodeLineageTag": "3084bcc9-8443-5599-9904-fb666a1dca1f",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 434.55633081874805,
+            "y": 556.632870174016
+          },
+          "nodeIndex": "Périodes",
+          "nodeLineageTag": "44c22d28-9d5a-5a79-9a19-af0aee47e2ff",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 237.06212641030459,
+            "y": 203.00087169401831
+          },
+          "nodeIndex": "Prévisions",
+          "nodeLineageTag": "bfdea5c5-a800-5262-9360-d09b41f7be6b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 278.06405761354034,
+            "y": 909.61435705219515
+          },
+          "nodeIndex": "Résultats semestriels",
+          "nodeLineageTag": "f4260210-282a-5997-9a5c-862b43d10779",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

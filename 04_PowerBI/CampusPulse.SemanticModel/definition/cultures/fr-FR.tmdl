@@ -1,0 +1,410 @@
+cultureInfo fr-FR
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "résultats_semestriels.taux_de_réussite_historique": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Résultats semestriels",
+			          "ConceptualProperty": "Taux de réussite historique"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Réussite": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "résultats_semestriels.résultats_calculables": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Résultats semestriels",
+			          "ConceptualProperty": "Résultats calculables"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Calculables": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "résultats_semestriels.nombre_dadmis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Résultats semestriels",
+			          "ConceptualProperty": "Nombre d’admis"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Admis": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "résultats_semestriels.nombre_de_non_admis": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Résultats semestriels",
+			          "ConceptualProperty": "Nombre de non admis"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Non admis": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "résultats_semestriels.décisions_et_statuts_historiques": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Résultats semestriels",
+			          "ConceptualProperty": "Décisions et statuts historiques"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Inscriptions historiques": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.moyenne_cc": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Moyenne CC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "CC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.moyenne_tp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Moyenne TP"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "TP": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.moyenne_examen": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Moyenne examen"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Examen": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.moyenne_finale_module": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Moyenne finale module"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Finale": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.taux_dabsentéisme": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Taux d’absentéisme"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Absentéisme": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.observations_inscriptionmodule": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Observations inscription-module"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Observations": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.absentéisme_sur_notes_finales": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Absentéisme sur notes finales"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Absentéisme": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "performance_module.note_finale_sur_assiduité_valide": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Performance module",
+			          "ConceptualProperty": "Note finale sur assiduité valide"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Note finale / 20": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.admis_prédits": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Admis prédits"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Admis": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.non_admis_prédits": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Non admis prédits"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Non admis": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.taux_de_réussite_prévisionnel": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Taux de réussite prévisionnel"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Réussite estimée": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.moyenne_finale_prédite": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Moyenne finale prédite"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Moyenne estimée / 20": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.tranche_de_moyenne_estimée": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Tranche de moyenne estimée"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tranche de moyenne / 20": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "prévisions.estimations_numériques": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Prévisions",
+			          "ConceptualProperty": "Estimations numériques"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Inscriptions": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

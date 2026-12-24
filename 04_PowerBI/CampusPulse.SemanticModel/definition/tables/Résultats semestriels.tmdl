@@ -1,0 +1,145 @@
+table 'Résultats semestriels'
+	lineageTag: f4260210-282a-5997-9a5c-862b43d10779
+
+	/// Étudiants ayant au moins une inscription dans le contexte courant.
+	measure 'Nombre distinct d’étudiants' = COALESCE(DISTINCTCOUNT('Résultats semestriels'[EtudiantKey]), 0)
+		formatString: #,0
+		displayFolder: Inscriptions
+		lineageTag: e81292b2-6635-58fe-9427-c0f58146815b
+
+	/// Une ligne par inscription.
+	measure 'Nombre d’inscriptions' = COALESCE(COUNTROWS('Résultats semestriels'), 0)
+		formatString: #,0
+		displayFolder: Inscriptions
+		lineageTag: 75313791-945e-5d39-bc8b-927343fa9882
+
+	/// Inscriptions des périodes historiques.
+	measure 'Inscriptions historiques' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()))
+		formatString: #,0
+		displayFolder: Inscriptions
+		lineageTag: 6cfbcb85-9874-53eb-93fe-08255f8ff994
+
+	/// Inscriptions historiques dont la décision est calculable.
+	measure 'Résultats calculables' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()), KEEPFILTERS('Résultats semestriels'[Calculable] = TRUE()))
+		formatString: #,0
+		displayFolder: Décisions historiques
+		lineageTag: 33f54a54-0071-5835-9751-eb3e8177f22a
+
+	/// Inscriptions historiques sans décision calculable.
+	measure 'Résultats non calculables' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()), KEEPFILTERS('Résultats semestriels'[Calculable] = FALSE()))
+		formatString: #,0
+		displayFolder: Décisions historiques
+		lineageTag: f54c5fdb-e159-5b5c-89b3-524084219c30
+
+	/// Inscriptions historiques calculables ayant la décision « Admis ».
+	measure 'Nombre d’admis' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()), KEEPFILTERS('Résultats semestriels'[Calculable] = TRUE()), KEEPFILTERS('Résultats semestriels'[Décision historique] = "Admis"))
+		formatString: #,0
+		displayFolder: Décisions historiques
+		lineageTag: 0d021eed-2537-5f0c-905e-e15fd8b68385
+
+	/// Part des résultats historiques calculables dans le contexte courant.
+	measure 'Taux de réussite historique' = DIVIDE(COALESCE([Nombre d’admis], 0), [Résultats calculables])
+		formatString: 0.0%
+		displayFolder: Décisions historiques
+		lineageTag: 196f9b8e-9134-5ddd-8ce2-adb3388099b0
+
+	/// Inscriptions historiques calculables ayant la décision « Non admis ».
+	measure 'Nombre de non admis' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()), KEEPFILTERS('Résultats semestriels'[Calculable] = TRUE()), KEEPFILTERS('Résultats semestriels'[Décision historique] = "Non admis"))
+		formatString: #,0
+		displayFolder: Décisions historiques
+		lineageTag: bc7800b2-8072-58ab-a516-d13e36de86f2
+
+	/// Part des résultats historiques calculables dans le contexte courant.
+	measure 'Taux d’échec historique' = DIVIDE(COALESCE([Nombre de non admis], 0), [Résultats calculables])
+		formatString: 0.0%
+		displayFolder: Décisions historiques
+		lineageTag: 2937f79f-daf6-5093-95e5-09728270aea5
+
+	/// Effectif par statut de décision observée, y compris les historiques non calculables.
+	measure 'Décisions et statuts historiques' = CALCULATE(COUNTROWS('Résultats semestriels'), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()))
+		formatString: #,0
+		displayFolder: Décisions historiques
+		lineageTag: a40fa5f9-e390-5e33-a3bc-44782b4d77be
+
+	/// Moyenne des moyennes semestrielles calculables, à poids égal par inscription.
+	measure 'Moyenne générale semestrielle' = CALCULATE(AVERAGE('Résultats semestriels'[Moyenne semestrielle]), KEEPFILTERS('Résultats semestriels'[Historique] = TRUE()), KEEPFILTERS('Résultats semestriels'[Calculable] = TRUE()))
+		formatString: 0.00
+		displayFolder: Notes historiques
+		lineageTag: a6b6e993-c2c9-5e9a-af9d-d790857d0c9c
+
+	column IDInscription
+		dataType: string
+		isHidden
+		lineageTag: 5eab95ec-55cf-53a8-8f87-281f0536014a
+		summarizeBy: none
+		sourceColumn: IDInscription
+
+	column EtudiantKey
+		dataType: int64
+		isHidden
+		lineageTag: 20bafb3d-3015-5aa7-8ae5-91025fc0df93
+		summarizeBy: none
+		sourceColumn: EtudiantKey
+
+	column FiliereKey
+		dataType: int64
+		isHidden
+		lineageTag: dab674ee-e9df-5382-a8bf-ae61c02a785e
+		summarizeBy: none
+		sourceColumn: FiliereKey
+
+	column PeriodeKey
+		dataType: int64
+		isHidden
+		lineageTag: 4b3b5658-1b71-5e22-a0a4-884d550d4385
+		summarizeBy: none
+		sourceColumn: PeriodeKey
+
+	column Historique
+		dataType: boolean
+		isHidden
+		lineageTag: 4490a7b3-7539-5932-bd85-2a7c2ef06e93
+		summarizeBy: none
+		sourceColumn: IsHistorique
+
+	column Calculable
+		dataType: boolean
+		isHidden
+		lineageTag: c9164c03-6f32-5bd3-97dc-ff4c5d3c48e8
+		summarizeBy: none
+		sourceColumn: CibleEligible
+
+	column 'Moyenne semestrielle'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 241fda59-a925-5e2a-a7df-594a0bad5d7b
+		summarizeBy: none
+		sourceColumn: MoyenneSemestre
+
+	column 'Décision historique'
+		dataType: string
+		isHidden
+		lineageTag: c5697105-0420-5127-b3ff-e5580e03f4f6
+		summarizeBy: none
+		sourceColumn: DecisionHistorique
+
+	column 'Décision observée'
+		dataType: string
+		lineageTag: d0b8d27d-aa10-5840-8c70-323c309945ef
+		summarizeBy: none
+		sourceColumn: DecisionAffichee
+
+	partition 'Résultats semestriels' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseSQL, [CreateNavigationProperties = false]),
+				    RelationsDW = Source{[Schema = "dw", Item = "FactResultatSemestre"]}[Data],
+				    Enrichi = Table.AddColumn(RelationsDW, "DecisionAffichee", each if not [IsHistorique] then null else if [CibleEligible] then [DecisionHistorique] else "Non calculable", type text),
+				    Projection = Table.SelectColumns(Enrichi, {"IDInscription", "EtudiantKey", "FiliereKey", "PeriodeKey", "IsHistorique", "CibleEligible", "MoyenneSemestre", "DecisionHistorique", "DecisionAffichee"})
+				in
+				    Projection
+
+	annotation PBI_ResultType = Table
+

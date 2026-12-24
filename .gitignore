@@ -1,0 +1,43 @@
+# Environments, caches, temporary files
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+*.tmp
+*.bak
+
+# Secrets and local settings
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+kettle.properties
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Runtime output of the pipeline (regenerated locally)
+logs/
+**/logs/
+03_Pentaho_ETL/work/
+pentaho-home/
+05_Pentaho_Reporting/exports/
+05_Pentaho_Reporting/validation/2*/
+06_DataMining/models/
+06_DataMining/predictions/
+06_DataMining/results/local/
+07_Integration/validation/tmp/
+07_Integration/validation/*.json
+snapshot_*.json
+
+# Individual-level and source data are never committed
+00_sources/*.xlsx
+*.xlsx
+*.pbix
+*.joblib
+01_Analyse/audit_summary.json
+01_Analyse/registre_anomalies.csv
+06_DataMining/results/*/erreurs_s4.csv

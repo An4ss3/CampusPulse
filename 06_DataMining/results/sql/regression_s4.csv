@@ -1,0 +1,4 @@
+modele,retenu_avant_S4,mae,rmse,r2
+DummyRegressor,False,2.332564,2.911002,-0.012611
+Ridge,True,0.422284,0.540252,0.965122
+RandomForestRegressor,False,0.484680,0.616240,0.954621
