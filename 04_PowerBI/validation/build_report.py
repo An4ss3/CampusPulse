@@ -281,8 +281,9 @@ def forecast():
                 roles={"Category": [estimates], "Y": [msr(PREDICTION, "Estimations numériques", "Inscriptions")]},
                 objects={"categoryAxis": obj(showAxisTitle=lit(False)), "valueAxis": obj(showAxisTitle=lit(False))},
                 sort=(estimates, "Ascending"))
-    page.visual("detail-previsions", "tableEx", (32, 704, 1536, 164), title="Synthèse par filière",
-                roles={"Values": [program, *classes, msr(PREDICTION, "Taux de réussite prévisionnel", "Réussite estimée"),
+    page.visual("detail-previsions", "pivotTable", (32, 700, 1536, 188), title="Synthèse par filière",
+                roles={"Rows": [program],
+                       "Values": [*classes, msr(PREDICTION, "Taux de réussite prévisionnel", "Réussite estimée"),
                                   msr(PREDICTION, "Moyenne finale prédite", "Moyenne estimée / 20")]},
                 sort=(program, "Ascending"))
     return page

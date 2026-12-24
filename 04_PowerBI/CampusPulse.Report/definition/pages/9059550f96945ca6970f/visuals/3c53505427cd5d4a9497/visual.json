@@ -3,17 +3,17 @@
   "name": "3c53505427cd5d4a9497",
   "position": {
     "x": 32,
-    "y": 704,
+    "y": 700,
     "z": 1300,
-    "height": 164,
+    "height": 188,
     "width": 1536,
     "tabOrder": 1300
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Values": {
+        "Rows": {
           "projections": [
             {
               "field": {
@@ -29,7 +29,11 @@
               "queryRef": "Filières.Filière",
               "nativeQueryRef": "Filière",
               "active": true
-            },
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -43,7 +47,6 @@
               },
               "queryRef": "Prévisions.Admis prédits",
               "nativeQueryRef": "Admis prédits",
-              "active": false,
               "displayName": "Admis"
             },
             {
@@ -59,7 +62,6 @@
               },
               "queryRef": "Prévisions.Non admis prédits",
               "nativeQueryRef": "Non admis prédits",
-              "active": false,
               "displayName": "Non admis"
             },
             {
@@ -75,7 +77,6 @@
               },
               "queryRef": "Prévisions.Taux de réussite prévisionnel",
               "nativeQueryRef": "Taux de réussite prévisionnel",
-              "active": false,
               "displayName": "Réussite estimée"
             },
             {
@@ -91,7 +92,6 @@
               },
               "queryRef": "Prévisions.Moyenne finale prédite",
               "nativeQueryRef": "Moyenne finale prédite",
-              "active": false,
               "displayName": "Moyenne estimée / 20"
             }
           ]

@@ -24,7 +24,7 @@ Real Power BI report pages exported from the semantic model connected to the war
 *Modules and attendance: average CC, TP and exam grades per module, absenteeism by program and against final grade.*
 
 ![S5 predictions dashboard](docs/images/dashboard_03_s5_predictions.png)
-*S5 forecasts: 240 predictions, 124 predicted admitted and 116 predicted not admitted. In this PDF export the summary table at the bottom of the page shows only its first column; the table definition lists four measures (see `04_PowerBI`).*
+*S5 forecasts: 240 predictions, 124 predicted admitted and 116 predicted not admitted. The summary table at the bottom lists admitted, not admitted, estimated pass rate and estimated average per program (total 124 / 116 / 51.7 % / 11.69).*
 
 Pentaho Report Designer outputs exported from the warehouse: [R01 academic performance](docs/reports/R01_Performance_Academique.pdf) and [R02 modules and attendance](docs/reports/R02_Modules_Assiduite.pdf).
 
@@ -224,7 +224,7 @@ Business rules in the warehouse: final module grade = 0.30 CC + 0.20 TP + 0.50 e
 
 ## Business Intelligence
 
-**Power BI** ([`04_PowerBI`](04_PowerBI)): Import model over seven warehouse tables with 10 relationships, two hierarchies (academic organization: department to program; calendar: year to semester to period), 28 DAX measures ([documented](04_PowerBI/mesures_dax.md)), 3 pages, 44 visuals and 7 slicers. Measures are reconciled against SQL with [`verification_kpi.sql`](04_PowerBI/verification_kpi.sql). A saved `.pbix` is not included; open `CampusPulse.pbip` in Power BI Desktop, refresh and save.
+**Power BI** ([`04_PowerBI`](04_PowerBI)): Import model over seven warehouse tables with 10 relationships, two hierarchies (academic organization: department to program; calendar: year to semester to period), 28 DAX measures ([documented](04_PowerBI/mesures_dax.md)), 3 pages, 44 visuals and 7 slicers. Measures are reconciled against SQL with [`verification_kpi.sql`](04_PowerBI/verification_kpi.sql). The report was refreshed from the warehouse in Power BI Desktop and its 28 measures were evaluated through the Desktop model and compared with read-only SQL aggregates: 28 of 28 measures, 9 of 9 reference values and 3 of 3 slices match (largest difference 7.6e-13). The S5 summary table is a matrix (`pivotTable`) because the flat table visual failed to render in Desktop. A local `.pbix` is saved in the original project but is not published here; open `CampusPulse.pbip` in Power BI Desktop, refresh and save.
 
 Observed results (S1 to S4, computable decisions only; the 25 enrollments without a computable target are excluded from the denominator):
 
@@ -385,7 +385,7 @@ CampusPulse/
 - **Excluded targets.** 25 closed-semester enrollments have no computable target and are excluded without imputation.
 - **No ground truth for S5.** The forecasts cannot be evaluated until exam results exist.
 - **Environment.** The stack targets Windows with Windows authentication and a local SQL Server; paths default to a Downloads layout and are configurable through environment variables. Technical documents under `docs/` and in the module folders are in French.
-- **Power BI.** The repository contains the PBIP source, not a saved `.pbix`; the PDF export of the S5 page shows its bottom summary table incomplete.
+- **Power BI.** The repository contains the PBIP source, not the saved `.pbix`. The report must be refreshed against a local `CampusPulseDW` before it shows data.
 
 ## Author
 
